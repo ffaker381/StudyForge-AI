@@ -27,7 +27,6 @@ QDRANT_PORT=16433
 MINIO_PORT=19190
 MINIO_CONSOLE_PORT=19191
 REDIS_IMAGE=redis:7-alpine
-MINIO_IMAGE=minio/minio:RELEASE.2024-06-13T22-53-53Z
 ROCKETMQ_IMAGE=apache/rocketmq:5.2.0
 "@ | Set-Content "$dest/.env" -Encoding utf8NoBOM
 Push-Location $dest

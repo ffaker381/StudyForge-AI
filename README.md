@@ -125,7 +125,7 @@
 
    如果使用已有 MySQL，从上面的启动命令去掉 mysql，准备专用空库与该库的读写、建表和迁移权限，在 `.env` 配置 MYSQL_HOST、MYSQL_PORT、MYSQL_DATABASE、MYSQL_USER、MYSQL_PASSWORD。Flyway 建表，数据库本身需要预先存在。
 
-   只需要 MinIO 时执行 `docker compose up -d minio`。SDK 默认连接 127.0.0.1:19000，首次写入创建私有桶。连接独立服务时配置 MINIO_ENDPOINT、MINIO_ACCESS_KEY、MINIO_SECRET_KEY、MINIO_BUCKET。MINIO_IMAGE 可切换本地可用镜像。
+   只需要 MinIO 时执行 `docker compose up -d minio`。首次启动通过 [Dockerfile](infra/minio/Dockerfile) 编译固定版本的 MinIO，需访问 Go 模块代理，可能耗时几分钟。已有可用镜像时，可将 `MINIO_IMAGE` 设为镜像名并运行 `docker compose up -d --build minio`。旧配置若无法拉取 `minio/minio`，请清空该变量后重建。SDK 默认连接 127.0.0.1:19000，首次写入创建私有桶。连接独立服务时配置 MINIO_ENDPOINT、MINIO_ACCESS_KEY、MINIO_SECRET_KEY、MINIO_BUCKET。
 
 2. 在第一个终端启动后端。应用从项目根目录或 server 运行时均能读取根目录的 `.env`。默认 API 地址为 `http://127.0.0.1:9090/api/v1`。
 
