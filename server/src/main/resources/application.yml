@@ -1,0 +1,81 @@
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  port: ${SERVER_PORT:9090}
+  servlet:
+    session:
+      timeout: 2h
+      cookie:
+        name: SF_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+spring:
+  task:
+    scheduling:
+      pool:
+        size: 4
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:16379}
+      timeout: 1500ms
+      connect-timeout: 1500ms
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 31MB
+  application:
+    name: studyforge
+  config:
+    import: optional:file:../.env[.properties],optional:file:./.env[.properties]
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:13306}/${MYSQL_DATABASE:studyforge}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&sslMode=PREFERRED
+    username: ${MYSQL_USER:studyforge}
+    password: ${MYSQL_PASSWORD}
+  flyway:
+    clean-disabled: true
+    placeholders:
+      jsonType: JSON
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+mybatis-plus:
+  global-config:
+    banner: false
+logging:
+  pattern:
+    level: "%5p trace=%X{traceId:--} project=%X{projectId:--} task=%X{taskId:--} phase=%X{phase:--}"
+studyforge:
+  metrics:
+    token: ${METRICS_TOKEN:}
+  document-limit: ${DOCUMENT_LIMIT:10}
+  vectors:
+    enabled: true
+    url: ${QDRANT_URL:http://127.0.0.1:${QDRANT_PORT:16333}}
+    prefix: ${QDRANT_PREFIX:studyforge_}
+  objects:
+    retention-days: ${OBJECT_RETENTION_DAYS:-1}
+  jobs:
+    deadline-seconds: ${TASK_DEADLINE_SECONDS:1800}
+    transport: rocket
+    namespace: ${TASK_NAMESPACE:StudyForge}
+    namesrv: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+    lease-seconds: ${TASK_LEASE_SECONDS:30}
+    global-rate: ${TASK_GLOBAL_RATE:20}
+    user-rate: ${TASK_USER_RATE:4}
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://127.0.0.1:${MINIO_PORT:19000}}
+    bucket: ${MINIO_BUCKET:studyforge}
+    access-key: ${MINIO_ACCESS_KEY:${MINIO_ROOT_USER:studyforge}}
+    secret-key: ${MINIO_SECRET_KEY:${MINIO_ROOT_PASSWORD:}}
+  text-limit: ${TEXT_LIMIT:600000}
+  model:
+    mode: ${MODEL_MODE:stub}
+    semantic-merge: ${SEMANTIC_MERGE:false}
+    base-url: ${MODEL_BASE_URL:}
+    name: ${MODEL_NAME:}
+    key: ${MODEL_API_KEY:}
+    timeout: ${MODEL_TIMEOUT_SECONDS:60}
+    concurrency: ${MODEL_CONCURRENCY:2}
+    token-budget: ${MODEL_TOKEN_BUDGET:100000}
+    call-budget: ${MODEL_CALL_BUDGET:60}

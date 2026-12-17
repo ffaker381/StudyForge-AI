@@ -1,0 +1,145 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - name: sustained failures and recovery
+    interval: 1m
+    input_series:
+      - series: 'up{job="studyforge",instance="demo"}'
+        values: '0+0x6 1+0x6'
+      - series: 'studyforge_ready{job="studyforge",instance="demo"}'
+        values: '0+0x6 1+0x6'
+      - series: 'studyforge_backlog_sample_timestamp_seconds{job="studyforge",instance="demo"}'
+        values: '0+0x6 420+60x6'
+      - series: 'studyforge_index_stalled{job="studyforge",instance="demo"}'
+        values: '1+0x6 0+0x6'
+      - series: 'studyforge_dispatch_overdue{job="studyforge",instance="demo"}'
+        values: '1+0x6 0+0x6'
+      - series: 'studyforge_leases_expired{job="studyforge",instance="demo"}'
+        values: '1+0x6 0+0x6'
+      - series: 'studyforge_cleanup_failed{job="studyforge",instance="demo"}'
+        values: '1+0x6 0+0x6'
+      - series: 'studyforge_incidents_total{job="studyforge",instance="demo",kind="poison"}'
+        values: '0 0 0 1 2 3 4+0x7'
+      - series: 'studyforge_incidents_total{job="studyforge",instance="demo",kind="renew"}'
+        values: '0 0 0 1 2 3 4+0x7'
+      - series: 'studyforge_model_blocked_total{job="studyforge",instance="demo",role="PLANNER"}'
+        values: '0 0 0 1 2 3 4+0x7'
+      - series: 'studyforge_task_failures_total{job="studyforge",instance="demo",next="stop",phase="PLAN",reason="MODEL"}'
+        values: '0 0 0 1 2 3 4+0x7'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: StudyForgeScrapeFailed
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: critical}
+            exp_annotations:
+              summary: '无法采集指标，检查进程、网络和采集令牌。'
+      - eval_time: 6m
+        alertname: StudyForgeNotReady
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: critical}
+            exp_annotations:
+              summary: '实例持续未就绪，检查数据库、对象存储和投递链路。'
+      - eval_time: 6m
+        alertname: StudyForgeSamplerStale
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning}
+            exp_annotations:
+              summary: '积压采样已过期，检查数据库和调度线程。'
+      - eval_time: 6m
+        alertname: StudyForgeIndexStalled
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning}
+            exp_annotations:
+              summary: '索引连续失败至少五次，检查 Qdrant 和向量模型。'
+      - eval_time: 6m
+        alertname: StudyForgeDispatchOverdue
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning}
+            exp_annotations:
+              summary: '存在超过 30 秒仍未投递的任务，检查调度器和队列。'
+      - eval_time: 6m
+        alertname: StudyForgeExpiredLeases
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning}
+            exp_annotations:
+              summary: '存在未回收的任务租约，检查心跳和回收任务。'
+      - eval_time: 6m
+        alertname: StudyForgeCleanupFailed
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning}
+            exp_annotations:
+              summary: '对象清理重试已耗尽，检查存储权限及失败记录。'
+      - eval_time: 6m
+        alertname: StudyForgePoisonMessage
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning, kind: "poison"}
+            exp_annotations:
+              summary: '已隔离非法消息，按摘要排查投递方。'
+      - eval_time: 6m
+        alertname: StudyForgeSchedulerErrors
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning, kind: "renew"}
+            exp_annotations:
+              summary: '投递或调度多次出错，按 kind 检查日志。'
+      - eval_time: 6m
+        alertname: StudyForgeModelBlocked
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning, role: "PLANNER"}
+            exp_annotations:
+              summary: '模型调用被熔断，检查上游可用性及预算。'
+      - eval_time: 6m
+        alertname: StudyForgeTaskStops
+        exp_alerts:
+          - exp_labels: {job: studyforge, instance: demo, severity: warning, next: "stop", phase: "PLAN", reason: "MODEL"}
+            exp_annotations:
+              summary: '同阶段同原因多次终止，检查失败记录和请求标识。'
+      - eval_time: 13m
+        alertname: StudyForgeScrapeFailed
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeNotReady
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeSamplerStale
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeIndexStalled
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeDispatchOverdue
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeExpiredLeases
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeCleanupFailed
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgePoisonMessage
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeSchedulerErrors
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeModelBlocked
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: StudyForgeTaskStops
+        exp_alerts: []
+  - name: first poison event before first scrape and short probe failure
+    interval: 1m
+    input_series:
+      - series: 'studyforge_incidents_total{job="studyforge",kind="poison"}'
+        values: '1+0x6'
+      - series: 'studyforge_ready{job="studyforge"}'
+        values: '0 1 1'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: StudyForgePoisonMessage
+        exp_alerts:
+          - exp_labels: {job: studyforge, severity: warning, kind: poison}
+            exp_annotations:
+              summary: '已隔离非法消息，按摘要排查投递方。'
+      - eval_time: 1m
+        alertname: StudyForgeNotReady
+        exp_alerts: []

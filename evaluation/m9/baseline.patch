@@ -1,0 +1,193 @@
+diff --git a/server/src/main/java/dev/studyforge/project/MaterialController.java b/server/src/main/java/dev/studyforge/project/MaterialController.java
+index 78bb540..08f4f07 100644
+--- a/server/src/main/java/dev/studyforge/project/MaterialController.java
++++ b/server/src/main/java/dev/studyforge/project/MaterialController.java
+@@ -80,7 +80,12 @@ class MaterialController {
+         byte[] bytes = file.getBytes();
+         String key = projectId + "/source/" + UUID.randomUUID();
+         objects.put(key, bytes, type);
+-        if (!store.attach(projectId, name, type, key, bytes, hash)) objects.remove(key);
++        try {
++            if (!store.attach(projectId, name, type, key, bytes, hash)) objects.remove(key);
++        } catch (RuntimeException e) {
++            objects.remove(key);
++            throw e;
++        }
+         return outline(user,projectId);
+     }
+ 
+diff --git a/server/src/main/java/dev/studyforge/project/MaterialStore.java b/server/src/main/java/dev/studyforge/project/MaterialStore.java
+index c15f962..fb190d2 100644
+--- a/server/src/main/java/dev/studyforge/project/MaterialStore.java
++++ b/server/src/main/java/dev/studyforge/project/MaterialStore.java
+@@ -7,9 +7,6 @@ import dev.studyforge.generation.StudyPack;
+ import dev.studyforge.generation.AgentExecutor.Part;
+ import dev.studyforge.knowledge.Knowledge.Candidate;
+ import dev.studyforge.retrieval.IndexSync;
+-import dev.studyforge.infrastructure.ObjectStore;
+-import org.springframework.transaction.support.TransactionSynchronization;
+-import org.springframework.transaction.support.TransactionSynchronizationManager;
+ import java.nio.charset.StandardCharsets;
+ import java.security.*;
+ import java.sql.Types;
+@@ -21,25 +18,17 @@ import org.springframework.transaction.annotation.Transactional;
+ import org.springframework.web.server.ResponseStatusException;
+ import static org.springframework.http.HttpStatus.*;
+ 
+-@lombok.extern.slf4j.Slf4j
+ @Repository
+ @RequiredArgsConstructor
+ class MaterialStore {
+     private final JdbcTemplate db;
+     private final ObjectMapper json;
+     private final IndexSync sync;
+-    private final ObjectStore objects;
+     @org.springframework.beans.factory.annotation.Value("${studyforge.document-limit}")
+     private int limit;
+     int limit() { return limit; }
+ 
+-    record Document(long id, String filename, long size, String type, String key, String state, byte[] hash) {
+-        byte[] verify(byte[] data) {
+-            if (data.length != size || !MessageDigest.isEqual(MaterialStore.hash(data),hash))
+-                throw new ResponseStatusException(UNPROCESSABLE_ENTITY,"原始资料完整性校验失败，请移除后重新上传");
+-            return data;
+-        }
+-    }
++    record Document(long id, String filename, long size, String type, String key, String state, byte[] hash) {}
+     record FileRef(long id, String key, long size, byte[] sha256) {
+         byte[] verify(byte[] data) {
+             if (data.length!=size || !java.security.MessageDigest.isEqual(hash(data),sha256))
+@@ -72,23 +61,8 @@ class MaterialStore {
+         }
+     }
+ 
+-    // Never delete a referenced object on an ambiguous database commit.
+-    void discardOnRollback(String key) {
+-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+-            @Override public void afterCompletion(int status) {
+-                if (status != STATUS_ROLLED_BACK) return;
+-                try {
+-                    objects.remove(key);
+-                } catch (RuntimeException e) {
+-                    log.warn("Object cleanup after rollback failed ({})", e.getClass().getSimpleName());
+-                }
+-            }
+-        });
+-    }
+-
+     @Transactional
+     public boolean attach(long project, String name, String type, String key, byte[] bytes, byte[] hash) {
+-        discardOnRollback(key);
+         lock(project, "DRAFT");
+         var existing = documents(project);
+         if (existing.stream().anyMatch(d -> Arrays.equals(d.hash(),hash))) return false;
+@@ -143,13 +117,6 @@ class MaterialStore {
+         return db.query("SELECT * FROM document_chunk WHERE project_id=? ORDER BY document_id,seq", this::mapChunk, project);
+     }
+ 
+-    Map<Long,String> chunkTexts(long project) {
+-        Map<Long,String> texts = new HashMap<>();
+-        db.query("SELECT id,content FROM document_chunk WHERE project_id=?",
+-                rs -> { texts.put(rs.getLong(1),rs.getString(2)); },project);
+-        return texts;
+-    }
+-
+     Chunk byId(long project,long id) {
+         return db.query("SELECT * FROM document_chunk WHERE project_id=? AND id=?",this::mapChunk,project,id)
+                 .stream().findFirst().orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "原文片段不存在"));
+@@ -201,7 +168,6 @@ class MaterialStore {
+ 
+     @Transactional
+     public void published(long project, int version, String key, byte[] zip) {
+-        discardOnRollback(key);
+         lock(project, "EXPORTING");
+         db.update("""
+             INSERT INTO export_file(project_id,plan_version,format,object_key,size_bytes,sha256,status)
+diff --git a/server/src/main/java/dev/studyforge/project/PackageWork.java b/server/src/main/java/dev/studyforge/project/PackageWork.java
+index 182f24c..a1c124e 100644
+--- a/server/src/main/java/dev/studyforge/project/PackageWork.java
++++ b/server/src/main/java/dev/studyforge/project/PackageWork.java
+@@ -44,7 +44,7 @@ class PackageWork implements TaskWork {
+                 var doc = store.documents(id).stream().filter(d -> target.equals("ROOT") || Long.toString(d.id()).equals(target)).findFirst().orElseThrow();
+                 var name = doc.filename();
+                 var chunks = parser.parse(name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT),
+-                        doc.verify(objects.get(doc.key())));
++                        objects.get(doc.key()));
+                 var items = Knowledge.extract(chunks);
+                 yield new Prepared(() -> store.parsed(id, doc.id(), chunks,items), "{\"chunks\":" + chunks.size() + "}");
+             }
+@@ -108,15 +108,12 @@ class PackageWork implements TaskWork {
+         if (pack.points().isEmpty() || (!pack.handbook() && pack.questions().isEmpty()))
+             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "资料不足，无法生成可交付的学习包");
+         var chunks = new HashMap<Integer, String>();
+-        if (pack.points().stream().anyMatch(p -> p.sources().isEmpty()))
+-            store.chunks(id).forEach(chunk -> chunks.put(chunk.seq(), chunk.text()));
+-        var texts = store.chunkTexts(id);
++        store.chunks(id).forEach(chunk -> chunks.put(chunk.seq(), chunk.text()));
+         var refs = new HashSet<String>();
+         for (var point : pack.points()) {
+             for (var source : point.sources()) {
+-                var body = texts.get(source.chunkId());
+-                if (body == null || source.start() < 0 || source.end() < source.start() || source.end() > body.length()
+-                        || !body.substring(source.start(),source.end()).equals(source.excerpt())
++                var body = store.byId(id,source.chunkId()).text();
++                if (!body.substring(source.start(),source.end()).equals(source.excerpt())
+                         || !source.hash().equals(HexFormat.of().formatHex(MaterialStore.hash(body.getBytes(java.nio.charset.StandardCharsets.UTF_8)))))
+                     throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"原文证据已变化");
+             }
+diff --git a/server/src/main/java/dev/studyforge/task/Tasks.java b/server/src/main/java/dev/studyforge/task/Tasks.java
+index 6adc174..fd530b9 100644
+--- a/server/src/main/java/dev/studyforge/task/Tasks.java
++++ b/server/src/main/java/dev/studyforge/task/Tasks.java
+@@ -53,31 +53,16 @@ public class Tasks {
+         return new ResponseStatusException(HttpStatus.CONFLICT, "当前状态不允许此操作，请刷新项目");
+     }
+ 
++    @Transactional(readOnly = true)
+     public Snapshot snapshot(long owner, long projectId) {
+-        // One statement gives SSE and polling the same consistent view, including an empty draft.
+-        return db.query("""
+-                SELECT p.plan_version AS current_version,p.status AS project_status,p.stage,
+-                       t.id,t.plan_version,t.task_type,t.target_key,t.status,t.attempt,t.retry_count,
+-                       t.error_code,t.error_message,t.dispatch_status,t.created_at,t.updated_at
+-                FROM project p LEFT JOIN sub_task t ON t.project_id=p.id AND t.task_type<>'INDEX'
+-                     AND (t.plan_version=0 OR t.plan_version=p.plan_version)
+-                WHERE p.id=? AND p.user_id=? AND p.deleted_at IS NULL ORDER BY t.id
+-                """, rs -> {
+-            if (!rs.next()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"项目不存在");
+-            var p = new ProjectRow(owner,rs.getInt("current_version"),rs.getString("project_status"),rs.getString("stage"));
+-            var units = new ArrayList<Unit>();
+-            do {
+-                if (rs.getObject("id") != null) units.add(new Unit(rs.getLong("id"),rs.getInt("plan_version"),
+-                        Phase.valueOf(rs.getString("task_type")),rs.getString("target_key"),rs.getString("status"),
+-                        rs.getInt("attempt"),rs.getInt("retry_count"),rs.getString("error_code"),rs.getString("error_message"),
+-                        rs.getString("dispatch_status"),rs.getObject("created_at",LocalDateTime.class),
+-                        rs.getObject("updated_at",LocalDateTime.class)));
+-            } while (rs.next());
+-            return summarize(projectId,p,units);
+-        }, projectId,owner);
+-    }
+-
+-    private Snapshot summarize(long projectId, ProjectRow p, List<Unit> units) {
++        var p = project(projectId,owner,false);
++        var units = db.query("""
++                SELECT id,plan_version,task_type,target_key,status,attempt,retry_count,error_code,error_message,
++                       dispatch_status,created_at,updated_at FROM sub_task WHERE project_id=? AND task_type<>'INDEX' AND (plan_version=0 OR plan_version=?) ORDER BY id
++                """, (rs,i) -> new Unit(rs.getLong("id"),rs.getInt("plan_version"),
++                Phase.valueOf(rs.getString("task_type")),rs.getString("target_key"),rs.getString("status"),rs.getInt("attempt"),
++                rs.getInt("retry_count"),rs.getString("error_code"),rs.getString("error_message"),
++                rs.getString("dispatch_status"),rs.getObject("created_at",LocalDateTime.class),rs.getObject("updated_at", LocalDateTime.class)), projectId,p.version);
+         int done = (int) units.stream().filter(t -> t.status.equals("SUCCEEDED")).count();
+         int failed = (int) units.stream().filter(t -> t.status.equals("FAILED")).count();
+         int parseCount = (int) units.stream().filter(t -> t.type == PARSE).count();
+@@ -191,8 +176,8 @@ public class Tasks {
+         if (Set.of("PARSE","GENERATE").contains(p.stage)) {
+             db.update("""
+                     UPDATE sub_task SET status='PENDING',next_run_at=?,dispatch_status='NEW',retry_count=0,
+-                      error_code=NULL,error_message=NULL WHERE project_id=? AND plan_version=? AND task_type=? AND status='CANCELED'
+-                    """,now(), projectId,p.version,p.stage);
++                      error_code=NULL,error_message=NULL WHERE project_id=? AND task_type=? AND status='CANCELED'
++                    """,now(), projectId,p.stage);
+         }
+         state(projectId,p.version,Phase.valueOf(p.stage).projectState,p.stage);
+     }

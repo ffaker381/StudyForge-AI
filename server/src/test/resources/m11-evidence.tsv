@@ -1,0 +1,25 @@
+category	expected	evidence	claim
+数字	PASS	消息最多重试 3 次。	消息至多重试３次。
+数字	PASS	超时后至少重试 2 次。	超时后重试不少于 2 次。
+数字	PASS	缓存容量为 20 条。	缓存最多可放入 20 条。
+数字	CONTRADICTION	最多重试 3 次。	最多重试 5 次。
+数字	CONTRADICTION	至少满足 2 个条件。	至多满足 2 个条件。
+数字	INSUFFICIENT_EVIDENCE	最多重试 3 次。	固定重试 3 次。
+单位	PASS	日志保留 24 小时。	日志保留 1 天。
+单位	PASS	等待 0.5 秒。	等待 500 毫秒。
+单位	PASS	请求限时 60 秒。	请求限时 1 分钟。
+单位	CONTRADICTION	超时为 5 秒。	超时为 5 分钟。
+单位	CONTRADICTION	缓存为 10 MB。	缓存为 10 MiB。
+单位	CONTRADICTION	超时为 200 ms。	超时为 200 秒。
+否定	PASS	禁止写入空值。	不允许写入空值。
+否定	PASS	线程池不会执行任务。	线程池不会执行任务。
+否定	PASS	只有未关闭时，才可以提交。	只有未关闭时才可以提交。
+否定	CONTRADICTION	不允许写入空值。	允许写入空值。
+否定	CONTRADICTION	线程池不会执行任务。	线程池会执行任务。
+否定	CONTRADICTION	缓存支持空值。	缓存不支持空值。
+条件	PASS	仅当队列已满时，触发拒绝。	队列已满时触发拒绝。
+条件	PASS	若缓存未命中，查询数据库。	缓存未命中时查询数据库。
+条件	PASS	只有验证成功才允许登录。	验证成功时才允许登录。
+条件	INSUFFICIENT_EVIDENCE	仅当队列已满时，触发拒绝。	触发拒绝。
+条件	INSUFFICIENT_EVIDENCE	如果调用失败，重新投递。	如果调用成功，重新投递。
+条件	INSUFFICIENT_EVIDENCE	除非管理员批准，否则不允许提交。	管理员批准后不允许提交。

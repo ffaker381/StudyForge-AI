@@ -1,0 +1,144 @@
+{
+  "label": "resumed",
+  "calls": 12,
+  "tokens": 2173,
+  "successCritics": 8,
+  "repeats": 0,
+  "attempts": 2,
+  "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+  "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+  "questions": 8,
+  "events": [
+    {
+      "role": "PLANNER",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "QUIZ",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "QUIZ",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "HTTP_503",
+      "input": -1,
+      "output": 0
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    },
+    {
+      "role": "CRITIC",
+      "code": "OK",
+      "input": 20,
+      "output": 10
+    }
+  ],
+  "records": [
+    {
+      "role": "PLANNER",
+      "status": 200
+    },
+    {
+      "role": "QUIZ",
+      "status": 200
+    },
+    {
+      "role": "QUIZ",
+      "status": 200
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69"
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8"
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56"
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085"
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e"
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4"
+    },
+    {
+      "role": "CRITIC",
+      "status": 503,
+      "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2"
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2"
+    },
+    {
+      "role": "CRITIC",
+      "status": 200,
+      "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673"
+    }
+  ]
+}

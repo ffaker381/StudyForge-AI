@@ -1,0 +1,28 @@
+[M23 development sample before adding obligation and permission rules]
+HOLDOUT mismatch EQUIVALENT	账单应在付款完成后生成。	付款完成后应生成账单。
+HOLDOUT mismatch CONFLICT	财务人员有权撤回申请。	财务人员无权撤回申请。
+CORPUS m23 tp=4 fp=0 fn=1 conflict=3/4
+[M23 regression and held-out sample]
+CORPUS m6 tp=4 fp=0 fn=1 conflict=3/3
+CORPUS m15 tp=6 fp=0 fn=0 conflict=5/5
+CORPUS m23 tp=5 fp=0 fn=0 conflict=4/4
+HOLDOUT mismatch EQUIVALENT	证书将在签发后生效。	签发后证书生效。
+HOLDOUT mismatch CONFLICT	年卡包含免费寄存。	年卡不包含免费寄存。
+CORPUS unseen tp=4 fp=0 fn=1 conflict=3/4
+[Micrometer test registry, one synthetic observation per outcome]
+studyforge_model_admission_rejected_total{reason="BUSY"} 1.0
+studyforge_model_admission_rejected_total{reason="OTHER"} 1.0
+studyforge_review_decisions_total{outcome="GOAL_MATCHED"} 1.0
+studyforge_review_decisions_total{outcome="GOAL_UNCONFIRMED"} 1.0
+studyforge_review_decisions_total{outcome="REPLAN_FALLBACK"} 1.0
+studyforge_review_decisions_total{outcome="REPLAN_LOCAL"} 1.0
+studyforge_review_decisions_total{outcome="REPLAN_MODEL"} 1.0
+studyforge_review_decisions_total{outcome="RETRIEVAL_DEGRADED"} 1.0
+studyforge_review_decisions_total{outcome="RETRIEVAL_OK"} 1.0
+[BGE + Qwen loopback, two fixed cases]
+StudyForge Qwen ready Qwen3-4B-Instruct-2507-Q4_K_M vulkan
+[INFO] Building studyforge-server 0.1.0-SNAPSHOT
+MERGE 173 17
+REPLAN 245 23
+PROBE merged=1 plan=模型分配 assignment=[Assignment[slot=QUIZ:1:1:1, evidenceId=E2]]
+[INFO] BUILD SUCCESS

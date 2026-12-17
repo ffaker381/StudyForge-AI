@@ -1,0 +1,228 @@
+{
+  "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+  "promptVersion": "m7-benchmark-1",
+  "results": [
+    {
+      "topic": "CountDownLatch 的一次性",
+      "source": "CountDownLatch 的一次性是指计数降到零后等待者可以继续执行，同一个实例的计数不能被重置。",
+      "direct": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "关于 CountDownLatch 的一次性特性，以下哪项描述是正确的？",
+          "options": [
+            "CountDownLatch 实例的计数在归零后可以被手动重置以允许后续线程再次等待。",
+            "CountDownLatch 的计数一旦归零，后续线程可以继续执行，但该实例的计数可以被重置以支持重复使用。",
+            "CountDownLatch 的计数在归零后，等待线程可以继续执行，且同一个实例的计数不能被重置。",
+            "CountDownLatch 的计数归零后，等待线程无法继续执行，必须重新创建实例才能继续等待。"
+          ],
+          "answer": 2,
+          "explanation": "依据原文，CountDownLatch 的一次性特性是指计数降到零后等待者可以继续执行，且同一个实例的计数不能被重置，因此选项3与原文完全一致，其他选项均与原文矛盾。",
+          "evidenceId": "E1"
+        },
+        "tokens": 468,
+        "ms": 2911
+      },
+      "rag": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "关于 CountDownLatch 的一次性特性，以下哪项描述是正确的？",
+          "options": [
+            "CountDownLatch 实例的计数在降为零后可以被手动重置以允许再次等待。",
+            "CountDownLatch 的计数一旦降为零，后续的等待线程将无法继续执行。",
+            "同一个 CountDownLatch 实例的计数在降为零后可以被重置，以支持多次等待操作。",
+            "CountDownLatch 的一次性特性确保计数降为零后等待者可以继续执行，且同一实例的计数不能被重置。"
+          ],
+          "answer": 3,
+          "explanation": "依据原文，CountDownLatch 的一次性特性意味着计数降为零后等待者可以继续执行，且同一个实例的计数不能被重置，因此选项3完全符合原文描述，而其他选项均与原文矛盾。",
+          "evidenceId": "E1"
+        },
+        "tokens": 352,
+        "ms": 2673
+      },
+      "review": {
+        "output": {
+          "support": "SUPPORTED",
+          "answers": [
+            3
+          ],
+          "truth": null
+        },
+        "tokens": 227,
+        "ms": 406,
+        "pass": true,
+        "reason": null
+      },
+      "repair": null,
+      "recheck": null
+    },
+    {
+      "topic": "Semaphore 的许可释放规则",
+      "source": "Semaphore 的许可释放规则是指信号量不记录所有者，释放许可的线程可以和获取许可的线程不同。",
+      "direct": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "关于 Semaphore 的许可释放规则，以下哪一项描述是正确的？",
+          "options": [
+            "Semaphore 释放许可的线程必须是获取许可的同一线程，以确保操作的原子性。",
+            "Semaphore 的许可释放规则不记录许可的持有者，释放许可的线程可以与获取许可的线程不同。",
+            "Semaphore 的许可一旦被释放，必须由原获取许可的线程重新获取，否则会引发并发异常。",
+            "Semaphore 的许可释放规则要求每次释放必须由计数器的当前持有者执行，否则会破坏同步机制。"
+          ],
+          "answer": 1,
+          "explanation": "依据原文，Semaphore 的许可释放规则是指信号量不记录所有者，释放许可的线程可以和获取许可的线程不同，因此选项2与原文一致，其他选项均与原文矛盾。",
+          "evidenceId": "E1"
+        },
+        "tokens": 458,
+        "ms": 2723
+      },
+      "rag": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "下列关于 Semaphore 的许可释放规则的描述中，哪一项是正确的？",
+          "options": [
+            "Semaphore 的许可释放规则要求释放许可的线程必须与获取许可的线程是同一个线程。",
+            "Semaphore 的许可释放规则表明信号量记录了许可的拥有者，因此释放和获取必须由同一线程完成。",
+            "Semaphore 的许可释放规则是指信号量不记录所有者，释放许可的线程可以和获取许可的线程不同。",
+            "Semaphore 的许可释放规则中，释放许可的线程必须在获取许可后立即执行，且不能与获取线程分离。"
+          ],
+          "answer": 2,
+          "explanation": "依据原文，Semaphore 的许可释放规则是指信号量不记录所有者，释放许可的线程可以和获取许可的线程不同，因此选项3与原文一致，其他选项均与原文矛盾。",
+          "evidenceId": "E1"
+        },
+        "tokens": 361,
+        "ms": 2851
+      },
+      "review": {
+        "output": {
+          "support": "SUPPORTED",
+          "answers": [
+            2
+          ],
+          "truth": null
+        },
+        "tokens": 239,
+        "ms": 440,
+        "pass": true,
+        "reason": null
+      },
+      "repair": null,
+      "recheck": null
+    },
+    {
+      "topic": "CyclicBarrier 的循环性",
+      "source": "CyclicBarrier 的循环性是指各方都到达屏障并正常通过后，同一个屏障还可用于下一轮会合。",
+      "direct": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "下列关于 CyclicBarrier 的描述，哪一项是正确的？",
+          "options": [
+            "CyclicBarrier 的循环性意味着每次屏障被触发后，计数器会永久增加，无法重置以供下一轮使用。",
+            "CyclicBarrier 的循环性表明，一旦所有参与者通过屏障，屏障实例将被销毁，无法在后续调用中再次使用。",
+            "CyclicBarrier 的循环性是指各方都到达屏障并正常通过后，同一个屏障还可用于下一轮会合。",
+            "CyclicBarrier 的循环性意味着只有在所有线程都等待时才能触发屏障，且触发后所有线程必须立即退出执行。"
+          ],
+          "answer": 2,
+          "explanation": "依据原文，CyclicBarrier 的循环性是指各方都到达屏障并正常通过后，同一个屏障还可用于下一轮会合，这与选项3完全一致。其他选项与原文矛盾：选项1错误地描述计数器永久增加且无法重置；选项2错误地认为屏障会被销毁；选项4错误地限制了触发条件并错误描述了线程行为。",
+          "evidenceId": "E1"
+        },
+        "tokens": 510,
+        "ms": 3468
+      },
+      "rag": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "CyclicBarrier 的循环性是否意味着每次参与者到达屏障后，屏障会立即被销毁并无法用于下一轮会合？",
+          "options": [
+            "CyclicBarrier 的循环性意味着每次参与者到达屏障后，屏障会立即被销毁并无法用于下一轮会合",
+            "CyclicBarrier 的循环性是指各方都到达屏障并正常通过后，同一个屏障还可用于下一轮会合",
+            "CyclicBarrier 的循环性表明屏障只能使用一次，之后必须重新创建",
+            "CyclicBarrier 的循环性意味着屏障在任意参与者未到达时就会自动失效"
+          ],
+          "answer": 1,
+          "explanation": "依据原文，CyclicBarrier 的循环性是指各方都到达屏障并正常通过后，同一个屏障还可用于下一轮会合，因此选项1与原文一致，其他选项均与原文矛盾。",
+          "evidenceId": "E1"
+        },
+        "tokens": 347,
+        "ms": 2422
+      },
+      "review": {
+        "output": {
+          "support": "SUPPORTED",
+          "answers": [
+            1
+          ],
+          "truth": null
+        },
+        "tokens": 226,
+        "ms": 397,
+        "pass": true,
+        "reason": null
+      },
+      "repair": null,
+      "recheck": null
+    },
+    {
+      "topic": "Future 的任务取消",
+      "source": "Future 的任务取消是指任务已经开始且可以取消时，传入 true 允许实现尝试中断已知的执行线程，但不保证任务立即停止。",
+      "direct": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "关于 Future 的任务取消，以下哪项描述是正确的？",
+          "options": [
+            "Future 的任务取消机制在任务执行完成后仍可被调用以中断线程执行",
+            "Future 的任务取消仅在任务尚未开始时生效，且会立即终止任务",
+            "Future 的任务取消允许尝试中断已知的执行线程，但不保证任务立即停止",
+            "Future 的任务取消会立即终止所有正在执行的线程并释放所有资源"
+          ],
+          "answer": 2,
+          "explanation": "依据原文，Future 的任务取消是指任务已经开始且可以取消时，传入 true 允许实现尝试中断已知的执行线程，但不保证任务立即停止。",
+          "evidenceId": "E1"
+        },
+        "tokens": 425,
+        "ms": 2261
+      },
+      "rag": {
+        "output": {
+          "id": "Q1",
+          "type": "SINGLE",
+          "stem": "关于 Future 的任务取消，以下哪项描述是正确的？",
+          "options": [
+            "Future 的任务取消在任务未开始时即可生效，且能立即终止执行线程",
+            "Future 的任务取消仅在任务执行完成后才可尝试中断，且会保证任务立即停止",
+            "Future 的任务取消是指任务已经开始且可以取消时，传入 true 允许实现尝试中断已知的执行线程，但不保证任务立即停止",
+            "Future 的任务取消在任务执行过程中无法检测是否被中断，因此无法实现取消功能"
+          ],
+          "answer": 2,
+          "explanation": "依据原文，Future 的任务取消是在任务已经开始且可以取消时，传入 true 允许尝试中断，但不保证立即停止，因此选项3与原文完全一致，其他选项均与原文矛盾。",
+          "evidenceId": "E1"
+        },
+        "tokens": 354,
+        "ms": 2540
+      },
+      "review": {
+        "output": {
+          "support": "SUPPORTED",
+          "answers": [
+            2
+          ],
+          "truth": null
+        },
+        "tokens": 232,
+        "ms": 405,
+        "pass": true,
+        "reason": null
+      },
+      "repair": null,
+      "recheck": null
+    }
+  ],
+  "calls": 12,
+  "tokens": 4199
+}

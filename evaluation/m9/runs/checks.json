@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-17",
+  "suites": [
+    {
+      "suite": "dev.studyforge.AgentClientTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.generation.CriticTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.KnowledgeTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.project.DownloadTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.project.ModelPlanTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.ProjectFlowTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.StubModelTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.StudyPackTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "dev.studyforge.task.TasksTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "cleanVerify": true,
+  "freshPackage": true,
+  "defaultH2Verify": {"tests":41,"failures":0,"errors":0,"skipped":3,"build":"SUCCESS"},
+  "freshServer": [
+    "Successfully applied 7 migrations to schema `studyforge`, now at version v7 (execution time 00:05.562s)",
+    "Qdrant ready, dimension 512",
+    "Started StudyForgeApplication in 30.803 seconds (process running for 33.029)"
+  ],
+  "frontendBuildAssets": [
+    {
+      "Name": "index-AeoaVg6i.css",
+      "Length": 26019
+    },
+    {
+      "Name": "index-Dep-3FpN.js",
+      "Length": 132302
+    }
+  ],
+  "chrome": [
+    "- 题库知识点覆盖 10/10",
+    "- 未决冲突 0 组，修复通过 0 项，排除 0 项，缺 0 题，缺 0 章。",
+    "PASS A",
+    "- 题库知识点覆盖 2/2",
+    "- 未决冲突 1 组，修复通过 0 项，排除 8 项，缺 8 题，缺 0 章。",
+    "PASS B"
+  ]
+}

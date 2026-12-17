@@ -1,0 +1,23 @@
+[
+  {
+    "bucket": "after",
+    "projects": 22,
+    "listed": 88,
+    "referenced": 88,
+    "verifiedSha256": 88
+  },
+  {
+    "bucket": "qwen",
+    "projects": 3,
+    "listed": 12,
+    "referenced": 12,
+    "verifiedSha256": 12
+  },
+  {
+    "bucket": "fault",
+    "projects": 11,
+    "listed": 44,
+    "referenced": 44,
+    "verifiedSha256": 44
+  }
+]

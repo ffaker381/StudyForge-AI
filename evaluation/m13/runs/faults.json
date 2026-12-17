@@ -1,0 +1,1814 @@
+[
+  {
+    "mode": "control",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0"
+    ],
+    "elapsedMs": 10959,
+    "fromInjectionMs": 10959,
+    "questions": 8,
+    "zipBytes": 7148,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        1
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "390bf8f51c51b91e49d5eee7b7fc2d23364e58b8938b120e9d6c353cf2bbe01d",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "fdee58adee341a0b47c9786367d2eabfacedb3ab4efa205a34c01f094a387368",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 11,
+      "tokens": 330,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 13339,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 8",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 1"
+    ]
+  },
+  {
+    "mode": "race",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 8",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 1"
+    ],
+    "confirmations": 12,
+    "elapsedMs": 3235,
+    "fromInjectionMs": 1940,
+    "questions": 8,
+    "zipBytes": 7152,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        1
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "1e9e08c30ec66fbb20107cf3597108e0adf0734a64f8ada8993184ec198b5c4f",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "c88b4cf8efc2b31f669545fa0bbbef239a0ccc3687ff83ce9b015379ebecdd01",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 11,
+      "tokens": 330,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 5514,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 16",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 2",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 2"
+    ]
+  },
+  {
+    "mode": "redelivery",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 16",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 2",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 2"
+    ],
+    "sent": "SEND_OK",
+    "attemptsAfter": 1,
+    "elapsedMs": 12366,
+    "fromInjectionMs": 10816,
+    "questions": 8,
+    "zipBytes": 7154,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        1
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "8ada6f01663ea1bf72b7816dce0c866372285857112b4f685eaf6a8f5a91d2f4",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "6b070e7b9054b1af6bc4bff1c9ba2373684fe8305708394cef7b799b27dad08b",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 11,
+      "tokens": 330,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 15470,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 24",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 3",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 3"
+    ]
+  },
+  {
+    "mode": "invalid",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 24",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 3",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 3"
+    ],
+    "elapsedMs": 5142,
+    "fromInjectionMs": 2584,
+    "questions": 8,
+    "zipBytes": 7156,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        2
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "f640ecaf3fd2cd882ba1a654a72f66b9a164e3fe638e001f3ec78e9ab2842d46",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "f580f8b257b16cb46cc4ed703a5134fd53182a00e9fb4d16b9bcaf75604ce497",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "invalid"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 12,
+      "tokens": 2173,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "INVALID_JSON",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 8545,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 32",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 4",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 8",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 12",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 4"
+    ]
+  },
+  {
+    "mode": "timeout",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 32",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 4",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 8",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 12",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 4",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 4"
+    ],
+    "elapsedMs": 11635,
+    "fromInjectionMs": 8617,
+    "questions": 8,
+    "zipBytes": 7155,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        2
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "c7eecd50e1a120e13823e93cb2b23d63710b3da970470ae9149022376cda12b4",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "707438bf064d990d935b2538e694a1ab8e49fb07bf338a2fce7c14e6471a2530",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "timeout"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 12,
+      "tokens": 2173,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "TIMEOUT",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 15033,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 40",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 5",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 10",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 5",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 10",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 5",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 15",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 5",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 5"
+    ]
+  },
+  {
+    "mode": "stuck",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 40",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 5",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 10",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 2",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 5",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 10",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 5",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 15",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 5",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 5"
+    ],
+    "failure": "DEADLINE_EXCEEDED",
+    "elapsedMs": 4929,
+    "fromInjectionMs": 2483,
+    "questions": 8,
+    "zipBytes": 7154,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        2
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "846bc239cdcf104742417e7eb1f3e145d95b53a825ca75bb1fecb5ce16a1cdc9",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "ac5ab1cc2e5248a2b9d94e5d4ed4fb21cbb05cd4ab35726a3cba753c05878317",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "stuck"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 12,
+      "tokens": 2173,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "INTERRUPTED",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 7344,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 48",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 6",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 12",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 12",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 18",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 6"
+    ]
+  },
+  {
+    "mode": "vector",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 48",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 6",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 12",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 12",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 18",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 6",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 6"
+    ],
+    "sqlHits": 3,
+    "downMs": 1900,
+    "vectorRestored": true,
+    "elapsedMs": 17476,
+    "fromInjectionMs": 16048,
+    "questions": 8,
+    "zipBytes": 7154,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        1
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "74f92d1b0469672c4753c828666107612702bb30c41c71fe28d114600a5535d8",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "1e60d118c51a1f173a490d2af4cb0bbc00283f60e53c7143f670fa6f812ee0fa",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 11,
+      "tokens": 330,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 19564,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 56",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 7",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 14",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 7",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 14",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 7",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 21",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 7",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 7"
+    ]
+  },
+  {
+    "mode": "redis",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 56",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 7",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 14",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 7",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 14",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 7",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 21",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 7",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 7"
+    ],
+    "dispatch": "DISPATCH_ERROR",
+    "downMs": 1697,
+    "elapsedMs": 8984,
+    "fromInjectionMs": 7845,
+    "questions": 8,
+    "zipBytes": 7152,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        1
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "c53628797baccf6d084c27b4bbbfe201a3853785963e998e491c2282f7a3fca3",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "2b45a61c054e7138eae1f71ad663fd76561ab4cdc8da198258279fc4c7c8d4f1",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 11,
+      "tokens": 330,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 10914,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 64",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 8",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 16",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 16",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 24",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 8"
+    ]
+  },
+  {
+    "mode": "broker",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 64",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 8",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 16",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 16",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 24",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 8",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 8"
+    ],
+    "dispatch": "DISPATCH_ERROR",
+    "downMs": 445,
+    "elapsedMs": 41931,
+    "fromInjectionMs": 38468,
+    "questions": 8,
+    "zipBytes": 7194,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        1
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "8d54e32178214cdf7a4cd14dd51ac434e853c456a89b34d521163db7be8b61fc",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "aa643040a0723e26e6756bdd9ff877b19be379906665d9eb377461fffa51971f",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 11,
+      "tokens": 330,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 44960,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 72",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 9",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 18",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 18",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 27",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 9"
+    ]
+  },
+  {
+    "mode": "reviewCrash",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"INTERRUPTED\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"INVALID\",role=\"CRITIC\"} 1",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 72",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"PLANNER\"} 9",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"QUIZ\"} 18",
+      "studyforge_model_call_seconds_count{outcome=\"TIMEOUT\",role=\"CRITIC\"} 1",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"MODEL\"} 2.0",
+      "studyforge_task_failures_total{next=\"stop\",phase=\"VALIDATE\",reason=\"DEADLINE_EXCEEDED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"failed\",phase=\"VALIDATE\"} 3",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"GENERATE\"} 18",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"MERGE\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PARSE\"} 27",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"PLAN\"} 9",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 9"
+    ],
+    "saved": 6,
+    "rebootMs": 9454,
+    "elapsedMs": 14362,
+    "fromInjectionMs": 11784,
+    "questions": 8,
+    "zipBytes": 7155,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        2
+      ],
+      [
+        "EXPORT",
+        1
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "a28a4d01841e494518421b91366ead2a9a722c77380667d7cb9d6e19fbc1e546",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "36f467d66896947eba7f61bda7be1a845500f085115a7e7c2c30538d71a1bdc2",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "02a491ef3968fec8ed343ee3a45b42c2c1661ed81f68402abd8460a92f612a64",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "reviewCrash"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 12,
+      "tokens": 2173,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 16246,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 2",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"LEASE_EXPIRED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 1"
+    ]
+  },
+  {
+    "mode": "objectCrash",
+    "before": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_model_call_seconds_count{outcome=\"OK\",role=\"CRITIC\"} 2",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"VALIDATE\",reason=\"LEASE_EXPIRED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 1",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"VALIDATE\"} 1"
+    ],
+    "unpublishedObject": true,
+    "rebootMs": 10095,
+    "elapsedMs": 15083,
+    "fromInjectionMs": 11817,
+    "questions": 8,
+    "zipBytes": 7154,
+    "questionHash": "193b66f837153cfc7db4fc27b9b347452e689d665aaa751e835a4d2d8ab6dbd4",
+    "qualityHash": "b20c4b781168b7cc4da324965d48dea093598013aed919039dff5b9cc9c691bb",
+    "attempts": [
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "PARSE",
+        1
+      ],
+      [
+        "MERGE",
+        1
+      ],
+      [
+        "PLAN",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "GENERATE",
+        1
+      ],
+      [
+        "VALIDATE",
+        1
+      ],
+      [
+        "EXPORT",
+        2
+      ]
+    ],
+    "calls": [
+      {
+        "role": "PLANNER",
+        "key": "cb442cf797aa9a149a75bf7754a723a8741cd7f159411f0b4ae6b5ce61b43249",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "4def16d1938984d38c38cb7b09454be7dfe3830922a2f61be56de03149acc100",
+        "result": "ok"
+      },
+      {
+        "role": "QUIZ",
+        "key": "05332755b0f0d5e2ac4b547fb5cb24c9e4ab8dc53ea0ebb398dccdf716bdec49",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b306874d7d28ef9447c357b549d5b0b31458f34b737c81d48f761a3e5ff5be69",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "13f1308fbc54526fabdabd03453a0b1ce494a13386ff89acd9101eab26f1e7e8",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "7f3a826bc1fce87c538a5f7f307d6e5a533ff09ebea0cea3399602a702e56f56",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "31e2edeb0d1a8e3a2b31da7107c18b845a8e62bacc7c26a13cc2f0381aa1f085",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "3355da149e5bae8feb367c6e1a38e47e7856d07b11158e12b807d4192df31f5e",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "b89e84508f2b798023217c26eeaa1df066fb2dac44d5bca2ac8e9d2db04d07c4",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e3df689bfb2e35fbce7fa96196ad931ccd2a577eed13f93502a5ebaf17884ec2",
+        "result": "ok"
+      },
+      {
+        "role": "CRITIC",
+        "key": "e820b3293edff5533ceb2f73c5ed2f9e81d9eab35e15ea51c3fe5e8cf43de673",
+        "result": "ok"
+      }
+    ],
+    "budget": {
+      "calls": 11,
+      "tokens": 330,
+      "codes": [
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK",
+        "OK"
+      ]
+    },
+    "repeatedSuccess": 0,
+    "audit": [
+      3,
+      1,
+      0,
+      0
+    ],
+    "objects": 4,
+    "auditedMs": 16927,
+    "after": [
+      "studyforge_cleanup_due 0.0",
+      "studyforge_cleanup_failed 0.0",
+      "studyforge_leases_expired 0.0",
+      "studyforge_task_failures_total{next=\"retry\",phase=\"EXPORT\",reason=\"LEASE_EXPIRED\"} 1.0",
+      "studyforge_task_stage_seconds_count{outcome=\"success\",phase=\"EXPORT\"} 1"
+    ]
+  }
+]

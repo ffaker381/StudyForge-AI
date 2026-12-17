@@ -1,0 +1,27 @@
+# local settings
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.local/
+server/target/
+client/node_modules/
+client/dist/
+*.tsbuildinfo
+# Keep local weights, credentials and generated Java artifacts outside release files
+*.gguf
+*.onnx
+*.safetensors
+*.pem
+*.key
+*.pfx
+*.class
+*.jar
+
+# Keep personal job application notes local
+/evaluation/m9/interview.md
+/evaluation/m13/interview.md

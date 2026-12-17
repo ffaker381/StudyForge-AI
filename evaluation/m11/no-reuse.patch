@@ -1,0 +1,12 @@
+diff --git a/server/src/main/java/dev/studyforge/generation/ReviewCheckpoints.java b/server/src/main/java/dev/studyforge/generation/ReviewCheckpoints.java
+--- a/server/src/main/java/dev/studyforge/generation/ReviewCheckpoints.java
++++ b/server/src/main/java/dev/studyforge/generation/ReviewCheckpoints.java
+@@ -78,7 +78,7 @@ class ReviewCheckpoints {
+                 Supplier<T> action) {
+             var key = new Key(item, round, operation);
+             String fingerprint = hash(scope + encode(key) + encode(input));
+-            var entry = entries.get(key);
++            Entry entry = null; // Isolated experiment only, force a cache miss.
+             if (entry != null
+                     && fingerprint.equals(entry.input)
+                     && hash(fingerprint + entry.value).equals(entry.checksum)) {

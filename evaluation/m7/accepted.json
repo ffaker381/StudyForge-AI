@@ -1,0 +1,604 @@
+{
+  "elapsedMs": 29764,
+  "status": "COMPLETED",
+  "plan": {
+    "revision": 0,
+    "chapters": [
+      {
+        "title": "线程池核心机制",
+        "focus": "讲清适用条件与面试中容易混淆的边界",
+        "conceptIds": [
+          134,
+          135,
+          136,
+          137
+        ],
+        "words": 600,
+        "questions": 4
+      },
+      {
+        "title": "异步协作与异常处理",
+        "focus": "掌握异步异常传播、异步汇合机制及并发映射中空值约束的处理方式",
+        "conceptIds": [
+          140,
+          141,
+          139,
+          138
+        ],
+        "words": 600,
+        "questions": 4
+      }
+    ]
+  },
+  "quality": {
+    "version": 1,
+    "repaired": 8,
+    "excluded": 0,
+    "missingQuestions": 0,
+    "missingChapters": 0,
+    "conflicts": 0,
+    "handbook": {
+      "total": 8,
+      "covered": 8,
+      "missing": []
+    },
+    "quiz": {
+      "total": 8,
+      "covered": 8,
+      "missing": []
+    },
+    "issues": {
+      "证据不足": 1,
+      "遗漏证据段落": 6,
+      "结论与原文矛盾": 1
+    },
+    "markdown": "## 质量审核 · 版本 1\n\n- 手册知识点覆盖 8/8\n- 题库知识点覆盖 8/8\n- 未决冲突 0 组，修复通过 8 项，排除 0 项，缺 0 题，缺 0 章。\n- 遗漏证据段落 · 6 次\n- 结论与原文矛盾 · 1 次\n- 证据不足 · 1 次\n\n审核以已上传资料为依据，无法证明原始资料本身正确。\n\n"
+  },
+  "usage": {
+    "calls": 25,
+    "tokens": 10485,
+    "maxCalls": 60,
+    "maxTokens": 100000,
+    "events": [
+      {
+        "role": "PLANNER",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 227,
+        "output": 98,
+        "millis": 1511,
+        "code": "OK"
+      },
+      {
+        "role": "CHAPTER",
+        "target": "CHAPTER:1",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 421,
+        "output": 57,
+        "millis": 1029,
+        "code": "OK"
+      },
+      {
+        "role": "QUIZ",
+        "target": "QUIZ:1:1",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 548,
+        "output": 493,
+        "millis": 7731,
+        "code": "OK"
+      },
+      {
+        "role": "CHAPTER",
+        "target": "CHAPTER:2",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 426,
+        "output": 42,
+        "millis": 7398,
+        "code": "OK"
+      },
+      {
+        "role": "QUIZ",
+        "target": "QUIZ:2:1",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 552,
+        "output": 466,
+        "millis": 6888,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 360,
+        "output": 15,
+        "millis": 393,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 330,
+        "output": 15,
+        "millis": 381,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 336,
+        "output": 15,
+        "millis": 382,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 332,
+        "output": 14,
+        "millis": 364,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 333,
+        "output": 14,
+        "millis": 355,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 312,
+        "output": 15,
+        "millis": 363,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 362,
+        "output": 15,
+        "millis": 364,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 334,
+        "output": 15,
+        "millis": 362,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 335,
+        "output": 14,
+        "millis": 367,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 428,
+        "output": 15,
+        "millis": 402,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 341,
+        "output": 14,
+        "millis": 357,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 347,
+        "output": 17,
+        "millis": 403,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 380,
+        "output": 15,
+        "millis": 370,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 386,
+        "output": 15,
+        "millis": 420,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 357,
+        "output": 14,
+        "millis": 379,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 396,
+        "output": 15,
+        "millis": 418,
+        "code": "OK"
+      },
+      {
+        "role": "REPAIR",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 193,
+        "output": 74,
+        "millis": 1121,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 348,
+        "output": 14,
+        "millis": 381,
+        "code": "OK"
+      },
+      {
+        "role": "REPAIR",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 190,
+        "output": 71,
+        "millis": 1104,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 345,
+        "output": 14,
+        "millis": 369,
+        "code": "OK"
+      }
+    ]
+  },
+  "pack": {
+    "title": "Java 并发面试复习",
+    "goal": "面向 Java 后端面试，按线程池与异步协作分成两章，每章四个考点。",
+    "filename": "01-thread-pool.md、02-interview.md、03-notes.txt",
+    "chapter": "线程池核心机制",
+    "handbook": true,
+    "requested": 8,
+    "points": [
+      {
+        "id": "E1",
+        "seq": 1,
+        "location": "01-thread-pool.md · Java 线程池面试手册 · 第 1 段",
+        "text": "线程池扩容顺序是指 ThreadPoolExecutor 在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数。",
+        "conceptId": 134,
+        "sources": [
+          {
+            "chunkId": 218,
+            "seq": 1,
+            "filename": "01-thread-pool.md",
+            "location": "Java 线程池面试手册 · 第 1 段",
+            "hash": "e3fc4282f96cf681afaed03423593d3801554d83884ad055fb82d118890b0675",
+            "start": 0,
+            "end": 75,
+            "excerpt": "线程池扩容顺序是指 ThreadPoolExecutor 在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数。"
+          }
+        ]
+      },
+      {
+        "id": "E2",
+        "seq": 2,
+        "location": "01-thread-pool.md · Java 线程池面试手册 · 第 2 段",
+        "text": "默认拒绝策略是指 ThreadPoolExecutor 默认使用 AbortPolicy 拒绝任务并抛出 RejectedExecutionException 异常。",
+        "conceptId": 135,
+        "sources": [
+          {
+            "chunkId": 219,
+            "seq": 2,
+            "filename": "01-thread-pool.md",
+            "location": "Java 线程池面试手册 · 第 2 段",
+            "hash": "9fe1548eaff95eae8f63919298cecf58f243d04031f50ec680bfbca3b8a5321d",
+            "start": 0,
+            "end": 83,
+            "excerpt": "默认拒绝策略是指 ThreadPoolExecutor 默认使用 AbortPolicy 拒绝任务并抛出 RejectedExecutionException 异常。"
+          }
+        ]
+      },
+      {
+        "id": "E3",
+        "seq": 3,
+        "location": "01-thread-pool.md · Java 线程池面试手册 · 第 3 段",
+        "text": "调用者执行策略是指线程池尚未关闭时，CallerRunsPolicy 让提交任务的线程直接执行被拒绝的任务。",
+        "conceptId": 136,
+        "sources": [
+          {
+            "chunkId": 220,
+            "seq": 3,
+            "filename": "01-thread-pool.md",
+            "location": "Java 线程池面试手册 · 第 3 段",
+            "hash": "08ad28b9f86cf9c57aa52e0e381a61adb1b4e5012e487b28a579ea0f80e8bd1c",
+            "start": 0,
+            "end": 54,
+            "excerpt": "调用者执行策略是指线程池尚未关闭时，CallerRunsPolicy 让提交任务的线程直接执行被拒绝的任务。"
+          }
+        ]
+      },
+      {
+        "id": "E4",
+        "seq": 1,
+        "location": "02-interview.md · Java 并发面试问答要点 · 第 1 段",
+        "text": "有序关闭是指 ExecutorService 的 shutdown 方法停止接收新任务，继续执行已提交的任务，方法本身不会等待所有任务结束。",
+        "conceptId": 137,
+        "sources": [
+          {
+            "chunkId": 215,
+            "seq": 1,
+            "filename": "02-interview.md",
+            "location": "Java 并发面试问答要点 · 第 1 段",
+            "hash": "f8f61369f1c60b582991f3d7bd56bf7e29040057ba1abfd96cc2256555babd63",
+            "start": 0,
+            "end": 70,
+            "excerpt": "有序关闭是指 ExecutorService 的 shutdown 方法停止接收新任务，继续执行已提交的任务，方法本身不会等待所有任务结束。"
+          }
+        ]
+      },
+      {
+        "id": "E5",
+        "seq": 2,
+        "location": "02-interview.md · Java 并发面试问答要点 · 第 2 段",
+        "text": "立即关闭是指 ExecutorService 的 shutdownNow 方法尝试中断正在执行的任务并返回尚未开始的任务列表，无法保证运行中的任务一定停止。",
+        "conceptId": 138,
+        "sources": [
+          {
+            "chunkId": 216,
+            "seq": 2,
+            "filename": "02-interview.md",
+            "location": "Java 并发面试问答要点 · 第 2 段",
+            "hash": "ef1978ea579811c0ef4c7d77755a2ff785c9912db38d3b43608a41570970b680",
+            "start": 0,
+            "end": 78,
+            "excerpt": "立即关闭是指 ExecutorService 的 shutdownNow 方法尝试中断正在执行的任务并返回尚未开始的任务列表，无法保证运行中的任务一定停止。"
+          }
+        ]
+      },
+      {
+        "id": "E6",
+        "seq": 3,
+        "location": "02-interview.md · Java 并发面试问答要点 · 第 3 段 / 03-notes.txt · 第 2 段",
+        "text": "并发映射的空值约束是指 ConcurrentHashMap 的键和值都不能为 null。",
+        "conceptId": 139,
+        "sources": [
+          {
+            "chunkId": 217,
+            "seq": 3,
+            "filename": "02-interview.md",
+            "location": "Java 并发面试问答要点 · 第 3 段",
+            "hash": "280df0dab573f2335d78c1d6cecaa26aae5476d46fbdb239c0bec599eaf82a3a",
+            "start": 0,
+            "end": 44,
+            "excerpt": "并发映射的空值约束是指 ConcurrentHashMap 的键和值都不能为 null。"
+          },
+          {
+            "chunkId": 222,
+            "seq": 2,
+            "filename": "03-notes.txt",
+            "location": "第 2 段",
+            "hash": "daa2031d8a82e04666a8db5bfcbe3baa191feb6eb81fd0e0b5b7733528edddbc",
+            "start": 0,
+            "end": 45,
+            "excerpt": "并发映射的空值约束指的是 ConcurrentHashMap 的键和值都不能为 null。"
+          }
+        ]
+      },
+      {
+        "id": "E7",
+        "seq": 3,
+        "location": "03-notes.txt · 第 3 段",
+        "text": "异步异常传播是指 CompletableFuture 因计算抛出异常而以 CompletionException 异常完成时，join 直接抛出 CompletionException，get 抛出包含相同原因的 ExecutionException。",
+        "conceptId": 140,
+        "sources": [
+          {
+            "chunkId": 223,
+            "seq": 3,
+            "filename": "03-notes.txt",
+            "location": "第 3 段",
+            "hash": "acceca2ec1a5191038a8c5a951539d50ae843ee6aceb6cafe56aedbfdb6ac0be",
+            "start": 0,
+            "end": 126,
+            "excerpt": "异步异常传播是指 CompletableFuture 因计算抛出异常而以 CompletionException 异常完成时，join 直接抛出 CompletionException，get 抛出包含相同原因的 ExecutionException。"
+          }
+        ]
+      },
+      {
+        "id": "E8",
+        "seq": 4,
+        "location": "03-notes.txt · 第 4 段",
+        "text": "异步汇合是指 CompletableFuture 的 allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取。",
+        "conceptId": 141,
+        "sources": [
+          {
+            "chunkId": 224,
+            "seq": 4,
+            "filename": "03-notes.txt",
+            "location": "第 4 段",
+            "hash": "9ae91e637ef1bafc490036abbb9e618d1d6df1a815a2549b232ae0104c4f3379",
+            "start": 0,
+            "end": 64,
+            "excerpt": "异步汇合是指 CompletableFuture 的 allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取。"
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "Q1",
+        "type": "SINGLE",
+        "stem": "下列哪一项正确描述了线程池扩容的顺序？",
+        "options": [
+          "线程池在运行线程数超过核心数时立即创建新线程以扩容",
+          "线程池在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数",
+          "线程池在运行线程数低于核心数时优先排队，达到核心数后才创建线程",
+          "线程池在任何情况下都直接创建最大线程数以扩容"
+        ],
+        "answer": 1,
+        "explanation": "原文明确指出：ThreadPoolExecutor 在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数。",
+        "evidenceId": "E1"
+      },
+      {
+        "id": "Q2",
+        "type": "SHORT",
+        "stem": "ThreadPoolExecutor 默认的拒绝策略是什么？",
+        "options": [],
+        "answer": -1,
+        "explanation": "原文明确指出：默认拒绝策略是指 ThreadPoolExecutor 默认使用 AbortPolicy 拒绝任务并抛出 RejectedExecutionException 异常。",
+        "evidenceId": "E2"
+      },
+      {
+        "id": "Q3",
+        "type": "SHORT",
+        "stem": "根据资料，“调用者执行策略”具体指什么？",
+        "options": [],
+        "answer": -1,
+        "explanation": "调用者执行策略是指线程池尚未关闭时，CallerRunsPolicy 让提交任务的线程直接执行被拒绝的任务。",
+        "evidenceId": "E3"
+      },
+      {
+        "id": "Q4",
+        "type": "SINGLE",
+        "stem": "下列哪一项正确描述了 ExecutorService 的有序关闭行为？",
+        "options": [
+          "shutdown 方法会立即终止所有正在执行的任务并等待其完成",
+          "shutdown 方法会停止接收新任务，继续执行已提交的任务，但不会等待所有任务结束",
+          "shutdown 方法会等待所有任务完成后再关闭线程池",
+          "shutdown 方法在关闭后立即终止所有线程并释放资源"
+        ],
+        "answer": 1,
+        "explanation": "原文指出：有序关闭是指 ExecutorService 的 shutdown 方法停止接收新任务，继续执行已提交的任务，方法本身不会等待所有任务结束。",
+        "evidenceId": "E4"
+      },
+      {
+        "id": "Q5",
+        "type": "SHORT",
+        "stem": "根据资料，“立即关闭”具体指什么？",
+        "options": [],
+        "answer": -1,
+        "explanation": "立即关闭是指 ExecutorService 的 shutdownNow 方法尝试中断正在执行的任务并返回尚未开始的任务列表，无法保证运行中的任务一定停止。",
+        "evidenceId": "E5"
+      },
+      {
+        "id": "Q6",
+        "type": "SHORT",
+        "stem": "并发映射中，ConcurrentHashMap 的键和值是否可以为 null？",
+        "options": [],
+        "answer": -1,
+        "explanation": "原文明确指出，ConcurrentHashMap 的键和值都不能为 null，因此键和值均不可为 null。",
+        "evidenceId": "E6"
+      },
+      {
+        "id": "Q7",
+        "type": "BOOLEAN",
+        "stem": "CompletableFuture 因计算抛出异常而完成时，join 方法会直接抛出 CompletionException，get 方法会抛出包含相同原因的 ExecutionException。",
+        "options": [
+          "一致",
+          "不一致"
+        ],
+        "answer": 0,
+        "explanation": "原文说明，join 直接抛出 CompletionException，get 抛出包含相同原因的 ExecutionException，因此该陈述与原文一致。",
+        "evidenceId": "E7"
+      },
+      {
+        "id": "Q8",
+        "type": "SINGLE",
+        "stem": "下列哪一项正确描述了 CompletableFuture 的 allOf 操作的行为？",
+        "options": [
+          "allOf 返回的新阶段在所有传入阶段完成后立即完成，并返回所有结果的合并",
+          "allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取",
+          "allOf 会阻塞所有传入阶段并等待它们全部完成，然后返回一个统一结果",
+          "allOf 仅在任一阶段失败时才完成"
+        ],
+        "answer": 1,
+        "explanation": "原文指出，allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取，因此选项B符合原文描述。",
+        "evidenceId": "E8"
+      }
+    ],
+    "analysis": "## 章节交付\n\n- 线程池核心机制 · 重点为讲清适用条件与面试中容易混淆的边界 · 4/4 题\n- 异步协作与异常处理 · 重点为掌握异步异常传播、异步汇合机制及并发映射中空值约束的处理方式 · 4/4 题\n\n模型 Qwen3-4B-Instruct-2507-Q4\\_K\\_M · m7-v3 · 25 次调用 · 10485 Token 计入预算\n\n## 质量审核 · 版本 1\n\n- 手册知识点覆盖 8/8\n- 题库知识点覆盖 8/8\n- 未决冲突 0 组，修复通过 8 项，排除 0 项，缺 0 题，缺 0 章。\n- 遗漏证据段落 · 6 次\n- 结论与原文矛盾 · 1 次\n- 证据不足 · 1 次\n\n审核以已上传资料为依据，无法证明原始资料本身正确。\n\n## 知识归并与检索\n\n9 处证据归并为 8 条陈述，合并 1 处重复来源。\n\n已使用绑定证据、关键词与向量混合检索。\n\n",
+    "sections": [
+      {
+        "title": "线程池核心机制",
+        "paragraphs": [
+          {
+            "text": "线程池扩容顺序是指 ThreadPoolExecutor 在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数。",
+            "evidenceId": "E1"
+          },
+          {
+            "text": "默认拒绝策略是指 ThreadPoolExecutor 默认使用 AbortPolicy 拒绝任务并抛出 RejectedExecutionException 异常。",
+            "evidenceId": "E2"
+          },
+          {
+            "text": "调用者执行策略是指线程池尚未关闭时，CallerRunsPolicy 让提交任务的线程直接执行被拒绝的任务。",
+            "evidenceId": "E3"
+          },
+          {
+            "text": "有序关闭是指 ExecutorService 的 shutdown 方法停止接收新任务，继续执行已提交的任务，方法本身不会等待所有任务结束。",
+            "evidenceId": "E4"
+          }
+        ],
+        "requested": 4,
+        "delivered": 4
+      },
+      {
+        "title": "异步协作与异常处理",
+        "paragraphs": [
+          {
+            "text": "ExecutorService 的 shutdownNow 方法尝试中断正在执行的任务并返回尚未开始的任务列表，无法保证运行中的任务一定停止。",
+            "evidenceId": "E5"
+          },
+          {
+            "text": "并发映射的空值约束是指 ConcurrentHashMap 的键和值都不能为 null。",
+            "evidenceId": "E6"
+          },
+          {
+            "text": "异步异常传播是指 CompletableFuture 因计算抛出异常而以 CompletionException 异常完成时，join 直接抛出 CompletionException，get 抛出包含相同原因的 ExecutionException。",
+            "evidenceId": "E7"
+          },
+          {
+            "text": "异步汇合是指 CompletableFuture 的 allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取。",
+            "evidenceId": "E8"
+          }
+        ],
+        "requested": 4,
+        "delivered": 4
+      }
+    ]
+  },
+  "promptVersion": "m7-v3"
+}

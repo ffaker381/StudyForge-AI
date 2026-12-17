@@ -1,0 +1,32 @@
+// Run from the project root after the browser suites. Requires tar and pdftotext.
+const fs=require('node:fs')
+const {execFileSync}=require('node:child_process')
+const assert=require('node:assert/strict')
+const out=(tool,...args)=>execFileSync(tool,args,{encoding:'utf8'})
+const extract=(name,item)=>out('tar','-xOf','.local/'+name+'.zip',item)
+const read=name=>JSON.parse(extract(name,'quiz.html').match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1])
+function verify(name,pdf){
+ const pack=read(name)
+ const printed=out('pdftotext','-layout','-enc','UTF-8','.local/'+pdf+'.pdf','-')
+ const pages=printed.split('\f')
+ const key=pages.findIndex(p=>p.trimStart().startsWith('参考答案与解析'))
+ assert(key>0,'Answer key should start on a fresh page')
+ const questions=pages.slice(0,key).join('').match(/^Q\d+\b/gm)||[]
+ const answers=pages.slice(key).join('').match(/^Q\d+\b/gm)||[]
+ const ids=pack.questions.map(q=>q.id)
+ assert.deepEqual(questions,ids)
+ assert.deepEqual(answers,ids)
+ assert(extract(name,'report.md').includes('交付 '+ids.length+' 道'))
+ assert.equal(pack.sections.reduce((n,s)=>n+s.delivered,0),ids.length)
+ console.log('PASS',name,'PDF, ZIP, report',ids.length,'questions, answer key on page',key+1)
+}
+verify('m6','m6-quiz')
+assert.equal(read('m6-partial').questions.length,2)
+assert.equal(read('m8-mobile').questions.length,10)
+assert(extract('m6-partial','report.md').includes('缺 8 题'))
+const book=out('pdftotext','-layout','.local/m6-book.pdf','-')
+for(const section of read('m6').sections)assert(book.includes(section.title))
+const report=out('pdftotext','-layout','.local/m6-report.pdf','-')
+assert(report.includes('交付 10 道'))
+console.log('PASS handbook chapters and report, partial ZIP, mobile ZIP')
+if(!process.argv.includes('--rule-only'))verify('m8-java-after','m8-java')

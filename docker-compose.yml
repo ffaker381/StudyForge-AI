@@ -1,0 +1,85 @@
+name: studyforge-ai
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-studyforge}
+      MYSQL_USER: ${MYSQL_USER:-studyforge}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${MYSQL_PORT:-13306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=tcp -h127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 15s
+
+  redis:
+    image: ${REDIS_IMAGE:-redis:7.4-alpine}
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-16379}:6379"
+    volumes:
+      - redis-data:/data
+
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-16333}:6333"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  minio:
+    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2025-04-22T22-12-26Z}
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-studyforge}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+    command: server /data --console-address ":9001"
+    ports:
+      - "127.0.0.1:${MINIO_PORT:-19000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-19001}:9001"
+    volumes:
+      - minio-data:/data
+
+  namesrv:
+    image: ${ROCKETMQ_IMAGE:-apache/rocketmq:5.3.2}
+    command: sh mqnamesrv
+    ports:
+      - "127.0.0.1:9876:9876"
+    environment:
+      JAVA_OPT_EXT: "-Xms128m -Xmx256m -Xmn64m"
+
+  broker-storage:
+    image: ${ROCKETMQ_IMAGE:-apache/rocketmq:5.3.2}
+    user: "0:0"
+    entrypoint: ["sh", "-c", "chown rocketmq:rocketmq /home/rocketmq/store"]
+    volumes:
+      - mq-data:/home/rocketmq/store
+
+  broker:
+    image: ${ROCKETMQ_IMAGE:-apache/rocketmq:5.3.2}
+    depends_on:
+      namesrv:
+        condition: service_started
+      broker-storage:
+        condition: service_completed_successfully
+    environment:
+      NAMESRV_ADDR: namesrv:9876
+      JAVA_OPT_EXT: "-Xms256m -Xmx512m -Xmn128m"
+    command: sh mqbroker -c /home/rocketmq/broker.conf
+    volumes:
+      - ./infra/broker.conf:/home/rocketmq/broker.conf:ro
+      - mq-data:/home/rocketmq/store
+    ports:
+      - "127.0.0.1:10909:10909"
+      - "127.0.0.1:10911:10911"
+
+volumes:
+  mysql-data:
+  redis-data:
+  qdrant-data:
+  minio-data:
+  mq-data:

@@ -1,0 +1,14 @@
+# For a Prometheus process on the same host as StudyForge.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 1m
+rule_files:
+  - alerts.yml
+scrape_configs:
+  - job_name: studyforge
+    metrics_path: /ops/prometheus
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/studyforge_metrics_token
+    static_configs:
+      - targets: ['127.0.0.1:9090']

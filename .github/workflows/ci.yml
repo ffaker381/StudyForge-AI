@@ -1,0 +1,105 @@
+name: StudyForge CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [h2, integration]
+    env:
+      COMPOSE_PROJECT_NAME: sfci_${{ github.run_id }}_${{ github.run_attempt }}
+      REDIS_IMAGE: redis:7-alpine
+      MINIO_IMAGE: minio/minio:RELEASE.2024-06-13T22-53-53Z
+      ROCKETMQ_IMAGE: apache/rocketmq:5.2.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: server/pom.xml
+      - name: Prepare disposable credentials and test settings
+        if: matrix.profile == 'integration'
+        shell: bash
+        run: |
+          for key in MYSQL_ROOT_PASSWORD MYSQL_PASSWORD MINIO_ROOT_PASSWORD; do
+            value=$(openssl rand -hex 24)
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+            if [[ "$key" == MYSQL_PASSWORD ]]; then
+              echo "SF_TEST_PASSWORD=$value" >> "$GITHUB_ENV"
+            fi
+          done
+          cat >> "$GITHUB_ENV" <<'EOF'
+          SF_TEST_URL=jdbc:mysql://127.0.0.1:13306/studyforge?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true
+          SF_TEST_USER=studyforge
+          SF_TEST_JSON_TYPE=JSON
+          SF_TEST_MINIO=true
+          MINIO_BUCKET=studyforge-ci
+          SF_TEST_QDRANT=true
+          SF_TEST_TRANSPORT=rocket
+          EOF
+      - name: Start services and wait for the database and broker
+        if: matrix.profile == 'integration'
+        shell: bash
+        run: |
+          docker compose up -d
+          for _ in {1..36}; do
+            if docker compose ps --format '{{.Health}}' mysql | grep -qx healthy &&
+               docker compose exec -T broker sh mqadmin clusterList -n namesrv:9876 | grep -E "studyforge-broker.*true[[:space:]]*$" &&
+               curl -fsS http://127.0.0.1:16333/readyz &&
+               curl -fsS http://127.0.0.1:19000/minio/health/ready &&
+               docker compose exec -T redis redis-cli ping | grep -qx PONG; then
+              exit 0
+            fi
+            sleep 4
+          done
+          docker compose ps
+          exit 1
+      - run: mvn -B -ntp -f server/pom.xml clean verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.profile }}
+          path: server/target/site/jacoco/
+          if-no-files-found: warn
+      - name: Remove temporary services
+        if: always() && matrix.profile == 'integration' && env.MYSQL_PASSWORD != ''
+        run: docker compose down --volumes
+
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate and test alert rules
+        run: |
+          promtool() {
+            docker run --rm --entrypoint /bin/promtool -v "$PWD/ops:/rules:ro" -w /rules prom/prometheus:v3.5.0 "$@"
+          }
+          promtool check config --syntax-only prometheus.example.yml
+          promtool check rules alerts.yml
+          promtool test rules alert-tests.yml

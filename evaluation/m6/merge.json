@@ -1,0 +1,216 @@
+[
+  {
+    "cosine": 0.9861698310091627,
+    "rules": true,
+    "vector": true,
+    "label": "EQUIVALENT",
+    "union": true,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "等价"
+      },
+      "ms": 18614,
+      "tokens": 111
+    },
+    "semantic": true
+  },
+  {
+    "cosine": 0.7458316384252491,
+    "rules": false,
+    "vector": false,
+    "label": "EQUIVALENT",
+    "union": false,
+    "exact": false,
+    "candidate": false,
+    "decision": null,
+    "semantic": false
+  },
+  {
+    "cosine": 1,
+    "rules": true,
+    "vector": true,
+    "label": "EQUIVALENT",
+    "union": true,
+    "exact": true,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "等价"
+      },
+      "ms": 522,
+      "tokens": 103
+    },
+    "semantic": true
+  },
+  {
+    "cosine": 0.9836117041012042,
+    "rules": true,
+    "vector": true,
+    "label": "EQUIVALENT",
+    "union": true,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "等价"
+      },
+      "ms": 499,
+      "tokens": 105
+    },
+    "semantic": true
+  },
+  {
+    "cosine": 0.818388995389953,
+    "rules": false,
+    "vector": false,
+    "label": "EQUIVALENT",
+    "union": false,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "冲突"
+      },
+      "ms": 383,
+      "tokens": 107
+    },
+    "semantic": false
+  },
+  {
+    "cosine": 0.7974999066396977,
+    "rules": false,
+    "vector": false,
+    "label": "SUPPLEMENT",
+    "union": false,
+    "exact": false,
+    "candidate": false,
+    "decision": null,
+    "semantic": false
+  },
+  {
+    "cosine": 0.6962998548449937,
+    "rules": false,
+    "vector": false,
+    "label": "SUPPLEMENT",
+    "union": false,
+    "exact": false,
+    "candidate": false,
+    "decision": null,
+    "semantic": false
+  },
+  {
+    "cosine": 0.9685331909054881,
+    "rules": false,
+    "vector": true,
+    "label": "DIFFERENT_SCOPE",
+    "union": true,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "等价"
+      },
+      "ms": 482,
+      "tokens": 115
+    },
+    "semantic": true
+  },
+  {
+    "cosine": 0.9572547200058151,
+    "rules": false,
+    "vector": true,
+    "label": "DIFFERENT_SCOPE",
+    "union": true,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "等价"
+      },
+      "ms": 419,
+      "tokens": 111
+    },
+    "semantic": true
+  },
+  {
+    "cosine": 0.9682956838157978,
+    "rules": false,
+    "vector": true,
+    "label": "CONFLICT",
+    "union": true,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "冲突"
+      },
+      "ms": 471,
+      "tokens": 110
+    },
+    "semantic": false
+  },
+  {
+    "cosine": 0.8725770475119857,
+    "rules": false,
+    "vector": false,
+    "label": "CONFLICT",
+    "union": false,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "冲突"
+      },
+      "ms": 524,
+      "tokens": 103
+    },
+    "semantic": false
+  },
+  {
+    "cosine": 0.9549012141419932,
+    "rules": false,
+    "vector": true,
+    "label": "CONFLICT",
+    "union": true,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "冲突"
+      },
+      "ms": 414,
+      "tokens": 106
+    },
+    "semantic": false
+  },
+  {
+    "cosine": 0.5343560002208603,
+    "rules": false,
+    "vector": false,
+    "label": "UNRELATED",
+    "union": false,
+    "exact": false,
+    "candidate": false,
+    "decision": null,
+    "semantic": false
+  },
+  {
+    "cosine": 0.8756993936447504,
+    "rules": false,
+    "vector": false,
+    "label": "UNRELATED",
+    "union": false,
+    "exact": false,
+    "candidate": true,
+    "decision": {
+      "value": {
+        "relation": "等价"
+      },
+      "ms": 402,
+      "tokens": 108
+    },
+    "semantic": true
+  }
+]

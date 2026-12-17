@@ -1,0 +1,12 @@
+[rules before]
+CORPUS m6 tp=3 fp=0 fn=2 conflict=3/3
+CORPUS m15 tp=1 fp=0 fn=5 conflict=2/5
+[rules after]
+CORPUS m6 tp=4 fp=0 fn=1 conflict=3/3
+CORPUS m15 tp=6 fp=0 fn=0 conflict=5/5
+[loopback]
+StudyForge Qwen ready Qwen3-4B-Instruct-2507-Q4_K_M vulkan
+MERGE 173 17
+REPLAN 244 23
+PROBE merged=1 plan=模型分配 assignment=[Assignment[slot=QUIZ:1:1:1, evidenceId=E2]]
+[INFO] BUILD SUCCESS

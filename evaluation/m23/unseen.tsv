@@ -1,0 +1,15 @@
+EQUIVALENT	摄像头延时为一百八十秒。	摄像头延时为3分钟。
+EQUIVALENT	货物会在验收完成后被移除。	验收完成后移除货物。
+EQUIVALENT	归档周期为一个月。	归档周期为1个月。
+EQUIVALENT	持票者可以进入展馆。	持票者有权进入展馆。
+EQUIVALENT	证书将在签发后生效。	签发后证书生效。
+CONFLICT	民宿允许携带宠物。	民宿禁止携带宠物。
+CONFLICT	铃声持续两分钟。	铃声持续九十秒。
+CONFLICT	船票可以改签。	船票不能改签。
+CONFLICT	年卡包含免费寄存。	年卡不包含免费寄存。
+UNRELATED	新生有权选课。	校友无权选课。
+UNRELATED	导游可以退票。	导游不能退房。
+DIFFERENT_SCOPE	v3 允许分期付款。	v4 禁止分期付款。
+SUPPLEMENT	登机前检查证件。	登机后检查证件。
+SUPPLEMENT	雨天不支持露营。	晴天支持露营。
+SUPPLEMENT	阅读时长至少十分钟。	阅读时长至多三十分钟。

@@ -1,0 +1,7 @@
+Java 异步编程复习笔记
+
+并发映射的空值约束指的是 ConcurrentHashMap 的键和值都不能为 null。
+
+异步异常传播是指 CompletableFuture 因计算抛出异常而以 CompletionException 异常完成时，join 直接抛出 CompletionException，get 抛出包含相同原因的 ExecutionException。
+
+异步汇合是指 CompletableFuture 的 allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取。

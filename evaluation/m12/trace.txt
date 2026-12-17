@@ -1,0 +1,28 @@
+2026-12-17 UTC+8 · MySQL / RocketMQ / Redis / MinIO / Qdrant · 模型 stub
+截取两次确认与一次重试，省略其他并行任务。请求标识映射为 A、B、C。编号均来自专用测试库。
+
+17:11:40.978 trace=A project=- task=- phase=- run started project=13 trace=A
+17:11:40.985 trace=A project=- task=- phase=- http status=202
+17:11:41.055 trace=A project=13 task=20 phase=GENERATE task claimed retries=0
+17:11:41.089 trace=A project=13 task=20 phase=GENERATE task failure code=MODEL_HTTP_503 next=retry
+17:11:41.092 trace=A project=13 task=20 phase=GENERATE task finished outcome=failed
+17:11:42.667 trace=A project=13 task=20 phase=GENERATE task claimed retries=1
+17:11:42.760 trace=A project=13 task=20 phase=GENERATE model role=CHAPTER outcome=ESTIMATED elapsedMs=1
+17:11:42.829 trace=A project=13 task=20 phase=GENERATE task finished outcome=success
+17:11:43.473 trace=A project=13 task=24 phase=EXPORT task claimed retries=0
+17:11:43.586 trace=A project=13 task=24 phase=EXPORT task finished outcome=success
+
+17:12:11.745 trace=B project=- task=- phase=- run started project=19 trace=B
+17:12:11.755 trace=B project=- task=- phase=- http status=202
+17:12:11.864 trace=B project=19 task=91 phase=GENERATE task claimed retries=0
+17:12:11.962 trace=B project=19 task=91 phase=GENERATE model role=CHAPTER outcome=ESTIMATED elapsedMs=0
+17:12:12.353 trace=B project=19 task=91 phase=GENERATE task failure code=DEADLINE_EXCEEDED next=stop
+17:12:13.075 trace=B project=19 task=91 phase=GENERATE task finished outcome=stale
+17:12:13.126 trace=C project=- task=- phase=- manual replay task=91 previousTrace=B newTrace=C
+17:12:13.126 trace=C project=- task=- phase=- run started project=19 trace=C
+17:12:13.135 trace=C project=- task=- phase=- http status=202
+17:12:13.210 trace=C project=19 task=91 phase=GENERATE task claimed retries=0
+17:12:13.325 trace=C project=19 task=91 phase=GENERATE model role=CHAPTER outcome=ESTIMATED elapsedMs=0
+17:12:13.421 trace=C project=19 task=91 phase=GENERATE task finished outcome=success
+17:12:14.038 trace=C project=19 task=95 phase=EXPORT task claimed retries=0
+17:12:14.125 trace=C project=19 task=95 phase=EXPORT task finished outcome=success

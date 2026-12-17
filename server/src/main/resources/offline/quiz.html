@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>StudyForge · 离线练习</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6ee;color:#203f33;font:16px/1.7 system-ui,sans-serif}
+main{width:min(92%,760px);margin:44px auto;overflow-wrap:anywhere}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header b{letter-spacing:.04em}small,footer{color:#5a7064;font-size:14px}
+article{margin:18px 0;padding:clamp(18px,4vw,38px);background:white;border:1px solid #dce5d7;border-radius:20px}
+h1{font-size:26px;margin:24px 0 8px}h2{font-size:20px;line-height:1.65;white-space:pre-wrap}
+button{background:white;border:1px solid #d6e1d6;color:#194938;border-radius:10px;font:inherit;cursor:pointer;padding:8px 14px}
+button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){border-color:#41795e}
+button[aria-pressed=true],.primary{background:#174e3b;color:white}#answers{display:grid;gap:10px}
+#answers button{text-align:left}#answers .correct{color:#194938;background:#e5f5dc;opacity:1}
+#answers .wrong{color:#912b18;background:#ffe9e0;opacity:1}
+aside{background:#f5f6f1;border-radius:12px;padding:18px;margin-top:16px}p{white-space:pre-wrap;margin:10px 0}
+progress{width:100%;accent-color:#24654d;height:8px}footer{margin-top:22px}
+button,select{max-width:100%;overflow-wrap:anywhere;min-height:44px}
+:focus-visible{outline:3px solid #148265;outline-offset:3px}
+select{background:white;font:inherit;color:inherit;border:1px solid #cddbd1;border-radius:9px;padding:8px;width:100%}
+#jump{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#jump button{min-width:42px;padding:6px;font-variant-numeric:tabular-nums}
+#jump .right{background:#e1f4df}#jump .miss{background:#ffede2;color:#983b1d}
+#jump [aria-current=true]{border:2px solid #19533e;font-weight:bold}
+summary{cursor:pointer;color:#276044;font-weight:600;padding:8px 0}details{margin-top:14px}
+#storage[role=alert],#gap{background:#fff1dd;color:#883914;border-radius:10px;padding:10px}
+#answers button{white-space:pre-wrap}
+#type{flex:1;min-width:0}
+#quote{border-left:3px solid #83ae90;padding-left:12px}
+@media(max-width:520px){main{margin:18px auto}h1{font-size:21px;margin-top:16px}h2{font-size:17px}button{font-size:14px;padding:8px 11px}article{margin:10px 0}#jump button{min-width:38px}}
+</style>
+</head>
+<body><main>
+<header><b>StudyForge · 离线练习</b><small id="summary"></small></header>
+<h1 id="title"></h1>
+<div class="row"><small id="score"></small><div>
+<button id="shuffle">随机练习</button> <button id="review" aria-pressed="false">错题与收藏</button>
+</div></div>
+<p id="gap" hidden></p>
+<details><summary>按章节练习与跳题</summary>
+<select id="chapter" aria-label="练习章节"><option value="">全部章节</option></select>
+<div id="jump" aria-label="题目导航"></div>
+<small>✓ 已掌握　× 需复习　★ 已收藏</small>
+</details>
+<progress aria-label="答题进度" id="progress" value="0" max="1"></progress>
+<article>
+<div class="row"><small id="type"></small><button id="star">收藏</button></div>
+<h2 id="stem" tabindex="-1"></h2>
+<div id="answers"></div>
+<aside id="feedback" aria-live="polite" hidden>
+<b id="verdict"></b><p id="explanation"></p><p id="quote"></p><small id="source"></small>
+<div id="grade"></div>
+</aside>
+</article>
+<nav><button id="previous">上一题</button><button id="retry">重做本题</button><button class="primary" id="next">下一题</button></nav>
+<footer id="storage">练习记录只保存在此浏览器。每道题均可对照原文核对。</footer>
+<script id="data" type="application/json">__PACK_DATA__</script>
+<script>
+const el = id => document.getElementById(id)
+const pack = JSON.parse(el('data').textContent)
+const key = 'sf-__PACK_KEY__'
+const all = pack.questions
+let records = {}, cursor = 0, items = all, review = false
+const sectionFor=new Map()
+let offset=0
+for(const [i,s] of (pack.sections||[]).entries()){
+  for(const q of all.slice(offset,offset+s.delivered))sectionFor.set(q,i)
+  offset+=s.delivered
+  const option=new Option((i+1)+'. '+s.title+' · '+s.delivered+'/'+s.requested+' 题',String(i))
+  option.disabled=!s.delivered
+  el('chapter').add(option)
+}
+if(pack.requested>all.length){
+  el('gap').hidden=false
+  el('gap').textContent='还缺 '+(pack.requested-all.length)+' 题，仅练习已通过审核的内容。详见 report.md。'
+}
+function unavailable(){ el('storage').setAttribute('role','alert'); el('storage').textContent = '本地存储不可用，进度仅保留到本次关闭。' }
+try {
+  const saved=JSON.parse(localStorage.getItem(key)||'{}')
+  if(saved?.records && typeof saved.records==='object') records=saved.records
+  const index=all.findIndex(q=>q.id===saved?.current)
+  if(index>=0) cursor=index
+} catch { unavailable() }
+function save(){ try { localStorage.setItem(key, JSON.stringify({records,current:items[cursor]?.id})) } catch { unavailable() } }
+function button(parent,label,click){
+  const b=document.createElement('button')
+  b.textContent=label
+  b.onclick=click
+  el(parent).append(b)
+  return b
+}
+el('title').textContent=pack.title
+el('summary').textContent='版本 '+pack.version+' · 计划 '+pack.requested+' 题 · 实际 '+all.length+' 题'
+function draw(){
+  const q=items[cursor]
+  if(q) save()
+  const done=all.filter(t=>records[t.id]?.ok!==undefined)
+  el('score').textContent='已答 '+done.length+' / '+all.length+'　答对 '+done.filter(t=>records[t.id].ok).length
+  el('progress').max=all.length||1
+  el('progress').value=done.length
+  el('previous').disabled=cursor===0
+  el('next').disabled=cursor>=items.length-1
+  el('review').setAttribute('aria-pressed',String(review))
+  el('star').hidden=!q
+  el('retry').disabled=!q
+  el('feedback').hidden=true
+  el('answers').replaceChildren()
+  el('grade').replaceChildren()
+  el('jump').replaceChildren()
+  items.forEach((item,i)=>{
+    const record=records[item.id]
+    const mark=record?.ok===true?'✓':record?.ok===false?'×':''
+    const b=button('jump',item.id.slice(1)+mark+(record?.star?'★':''),()=>move(i))
+    b.setAttribute('aria-label','跳到第 '+item.id.slice(1)+' 题'+(record?.star?'，已收藏':'')+(mark?(record.ok?'，已掌握':'，需复习'):''))
+    b.setAttribute('aria-current',String(item===q))
+    if(mark)b.className=record.ok?'right':'miss'
+  })
+  if(!q){
+    el('type').textContent=''
+    el('stem').textContent=review?'还没有错题或收藏。':'资料不足以出题，请查看 report.md。'
+    return
+  }
+  const point=pack.points.find(p=>p.id===q.evidenceId)
+  const r=records[q.id] ??= {}
+  const graded=r.ok!==undefined
+  const section=pack.sections?.[sectionFor.get(q)]
+  el('type').textContent=(cursor+1)+' / '+items.length+'　'+({SHORT:'简答自评',SINGLE:'单选',BOOLEAN:'判断'})[q.type]+' · '+(section?.title || pack.chapter)+(pack.concepts[point.conceptId]?' · '+pack.concepts[point.conceptId]:'')
+  el('star').textContent=r.star?'已收藏':'收藏'
+  el('star').onclick=()=>{r.star=!r.star; save();draw()}
+  el('retry').onclick=()=>{records[q.id]={star:r.star};save();draw()}
+  el('stem').textContent=q.stem
+  if(q.type==='SHORT'){
+    if(!r.reveal)button('answers','查看参考答案',()=>{r.reveal=true;save();draw()})
+    else if(!graded)for(const ok of [false,true])button('grade',ok?'已掌握':'需复习',()=>{r.ok=ok;save();draw()})
+  }else q.options.forEach((opt,i)=>{
+    const b=button('answers',String.fromCharCode(65+i)+'　'+opt,()=>{
+      r.selected=i;r.ok=i===q.answer;save();draw()
+    })
+    b.disabled=graded
+    if(graded)b.className=i===q.answer?'correct':i===r.selected?'wrong':''
+  })
+  if(graded || r.reveal){
+    el('feedback').hidden=false
+    el('verdict').textContent=!graded?'请对照答案自评':r.ok?'回答正确':'需要复习'
+    el('explanation').textContent=q.type==='SHORT'?'参考答案：'+q.explanation:'答案：'+q.options[q.answer]+'。'+q.explanation
+    el('quote').textContent='原文：“'+point.text+'”'
+    el('source').textContent=point.id+' · '+(point.sources?.length ? '' : pack.filename+' · ')+point.location
+  }
+}
+function move(index){
+  cursor=index
+  draw()
+  el('stem').focus()
+}
+el('next').onclick=()=>move(cursor+1)
+el('previous').onclick=()=>move(cursor-1)
+function filter(){
+  const chapter=el('chapter').value
+  items=all.filter(t=>(!chapter||sectionFor.get(t)===Number(chapter))&&
+    (!review||records[t.id]?.star||records[t.id]?.ok===false))
+  cursor=0;draw()
+}
+el('chapter').onchange=filter
+el('review').onclick=()=>{review=!review;filter()}
+el('shuffle').onclick=()=>{
+  items=items.slice()
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+  cursor=0;draw()
+}
+draw()
+</script></main></body></html>

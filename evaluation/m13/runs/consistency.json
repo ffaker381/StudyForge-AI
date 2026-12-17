@@ -1,0 +1,92 @@
+{
+  "after": {
+    "document_chunks": 220,
+    "knowledge_claims": 176,
+    "quiz_questions": 176,
+    "tasks": 286,
+    "unfinished": 0
+  },
+  "qwen": {
+    "document_chunks": 30,
+    "knowledge_claims": 24,
+    "quiz_questions": 24,
+    "tasks": 39,
+    "unfinished": 0
+  },
+  "fault": {
+    "document_chunks": 110,
+    "knowledge_claims": 88,
+    "quiz_questions": 88,
+    "tasks": 121,
+    "unfinished": 0
+  },
+  "beforeDrain": [
+    {
+      "queue": 0,
+      "broker": 28,
+      "consumed": 27,
+      "diff": 1
+    },
+    {
+      "queue": 1,
+      "broker": 28,
+      "consumed": 27,
+      "diff": 1
+    },
+    {
+      "queue": 2,
+      "broker": 25,
+      "consumed": 24,
+      "diff": 1
+    },
+    {
+      "queue": 3,
+      "broker": 25,
+      "consumed": 24,
+      "diff": 1
+    }
+  ],
+  "attemptsExportsCalls": [
+    128,
+    11,
+    125
+  ],
+  "consumer": [
+    {
+      "queue": 0,
+      "broker": 28,
+      "consumed": 28,
+      "diff": 0
+    },
+    {
+      "queue": 1,
+      "broker": 28,
+      "consumed": 28,
+      "diff": 0
+    },
+    {
+      "queue": 2,
+      "broker": 25,
+      "consumed": 25,
+      "diff": 0
+    },
+    {
+      "queue": 3,
+      "broker": 25,
+      "consumed": 25,
+      "diff": 0
+    }
+  ],
+  "afterDrain": [
+    128,
+    11,
+    125
+  ],
+  "events": {
+    "Vector service unavailable": 2,
+    "dispatch failed type=MQClientException": 14,
+    "dispatch failed type=QueryTimeoutException": 2,
+    "code=LEASE_EXPIRED": 2,
+    "code=DEADLINE_EXCEEDED": 1
+  }
+}

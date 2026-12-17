@@ -1,0 +1,333 @@
+{
+  "elapsedMs": 29973,
+  "status": "COMPLETED",
+  "usage": {
+    "calls": 21,
+    "tokens": 9361,
+    "maxCalls": 60,
+    "maxTokens": 100000,
+    "events": [
+      {
+        "role": "PLANNER",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 227,
+        "output": 104,
+        "millis": 1667,
+        "code": "OK"
+      },
+      {
+        "role": "CHAPTER",
+        "target": "CHAPTER:1",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 413,
+        "output": 57,
+        "millis": 905,
+        "code": "OK"
+      },
+      {
+        "role": "QUIZ",
+        "target": "QUIZ:1:1",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 544,
+        "output": 487,
+        "millis": 6561,
+        "code": "OK"
+      },
+      {
+        "role": "CHAPTER",
+        "target": "CHAPTER:2",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 424,
+        "output": 97,
+        "millis": 6774,
+        "code": "OK"
+      },
+      {
+        "role": "QUIZ",
+        "target": "QUIZ:2:1",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 554,
+        "output": 512,
+        "millis": 6943,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 360,
+        "output": 15,
+        "millis": 423,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 330,
+        "output": 15,
+        "millis": 382,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 336,
+        "output": 15,
+        "millis": 373,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 332,
+        "output": 14,
+        "millis": 339,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 336,
+        "output": 14,
+        "millis": 368,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 312,
+        "output": 15,
+        "millis": 365,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 362,
+        "output": 15,
+        "millis": 363,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 334,
+        "output": 15,
+        "millis": 380,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 333,
+        "output": 14,
+        "millis": 368,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 432,
+        "output": 15,
+        "millis": 405,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 340,
+        "output": 14,
+        "millis": 365,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 337,
+        "output": 14,
+        "millis": 344,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 386,
+        "output": 15,
+        "millis": 394,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 405,
+        "output": 15,
+        "millis": 377,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 363,
+        "output": 14,
+        "millis": 378,
+        "code": "OK"
+      },
+      {
+        "role": "CRITIC",
+        "target": "ROOT",
+        "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+        "input": 410,
+        "output": 15,
+        "millis": 379,
+        "code": "OK"
+      }
+    ]
+  },
+  "quality": {
+    "version": 1,
+    "repaired": 7,
+    "excluded": 0,
+    "missingQuestions": 0,
+    "missingChapters": 0,
+    "conflicts": 0,
+    "handbook": {
+      "total": 8,
+      "covered": 8,
+      "missing": []
+    },
+    "quiz": {
+      "total": 8,
+      "covered": 8,
+      "missing": []
+    },
+    "issues": {
+      "证据不足": 1,
+      "遗漏证据段落": 6
+    },
+    "markdown": "## 质量审核 · 版本 1\n\n- 手册知识点覆盖 8/8\n- 题库知识点覆盖 8/8\n- 未决冲突 0 组，修复通过 7 项，排除 0 项，缺 0 题，缺 0 章。\n- 遗漏证据段落 · 6 次\n- 证据不足 · 1 次\n\n审核以已上传资料为依据，无法证明原始资料本身正确。\n\n"
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "type": "SINGLE",
+      "stem": "下列哪一项正确描述了线程池扩容的顺序？",
+      "options": [
+        "线程池在运行线程数超过核心数时立即创建新线程以扩容",
+        "线程池在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数",
+        "线程池在达到最大线程数后直接拒绝新任务，不进行任何扩容",
+        "线程池在运行线程数低于核心数时优先排队，达到核心数后才创建线程"
+      ],
+      "answer": 1,
+      "explanation": "原文明确指出：'ThreadPoolExecutor 在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数。'",
+      "evidenceId": "E1",
+      "evidence": "线程池扩容顺序是指 ThreadPoolExecutor 在运行线程数低于核心数时优先创建线程，达到核心数后优先排队，无法入队时才尝试增至最大线程数。"
+    },
+    {
+      "id": "Q2",
+      "type": "SHORT",
+      "stem": "默认拒绝策略是什么？",
+      "options": [],
+      "answer": -1,
+      "explanation": "原文明确指出：'默认拒绝策略是指 ThreadPoolExecutor 默认使用 AbortPolicy 拒绝任务并抛出 RejectedExecutionException 异常。'",
+      "evidenceId": "E2",
+      "evidence": "默认拒绝策略是指 ThreadPoolExecutor 默认使用 AbortPolicy 拒绝任务并抛出 RejectedExecutionException 异常。"
+    },
+    {
+      "id": "Q3",
+      "type": "BOOLEAN",
+      "stem": "当线程池尚未关闭时，调用者执行策略会使得提交任务的线程直接执行被拒绝的任务。",
+      "options": [
+        "一致",
+        "不一致"
+      ],
+      "answer": 0,
+      "explanation": "原文指出：'CallerRunsPolicy 让提交任务的线程直接执行被拒绝的任务。'，该描述与陈述一致。",
+      "evidenceId": "E3",
+      "evidence": "调用者执行策略是指线程池尚未关闭时，CallerRunsPolicy 让提交任务的线程直接执行被拒绝的任务。"
+    },
+    {
+      "id": "Q4",
+      "type": "SINGLE",
+      "stem": "下列哪一项正确描述了 ExecutorService 的有序关闭行为？",
+      "options": [
+        "shutdown 方法会立即终止所有正在执行的任务并等待其完成",
+        "shutdown 方法会停止接收新任务，继续执行已提交的任务，但不会等待所有任务结束",
+        "shutdown 方法会阻塞直到所有任务完成，无论是否已提交",
+        "shutdown 方法在关闭后立即拒绝所有新任务，不执行任何已提交任务"
+      ],
+      "answer": 1,
+      "explanation": "原文指出：'有序关闭是指 ExecutorService 的 shutdown 方法停止接收新任务，继续执行已提交的任务，方法本身不会等待所有任务结束。'",
+      "evidenceId": "E4",
+      "evidence": "有序关闭是指 ExecutorService 的 shutdown 方法停止接收新任务，继续执行已提交的任务，方法本身不会等待所有任务结束。"
+    },
+    {
+      "id": "Q5",
+      "type": "SINGLE",
+      "stem": "下列哪一项正确描述了 ExecutorService 的 shutdownNow 方法的行为？",
+      "options": [
+        "shutdownNow 方法会立即停止所有正在执行的任务并确保所有任务终止",
+        "shutdownNow 方法会中断正在执行的任务并返回尚未开始的任务列表，且能保证运行中的任务一定停止",
+        "shutdownNow 方法仅返回已提交但未开始的任务列表，不中断任何运行中的任务",
+        "shutdownNow 方法会尝试中断正在执行的任务并返回尚未开始的任务列表，无法保证运行中的任务一定停止"
+      ],
+      "answer": 3,
+      "explanation": "原文指出‘shutdownNow 方法尝试中断正在执行的任务并返回尚未开始的任务列表，无法保证运行中的任务一定停止’，因此正确选项是描述该行为的选项。",
+      "evidenceId": "E5",
+      "evidence": "立即关闭是指 ExecutorService 的 shutdownNow 方法尝试中断正在执行的任务并返回尚未开始的任务列表，无法保证运行中的任务一定停止。"
+    },
+    {
+      "id": "Q6",
+      "type": "SHORT",
+      "stem": "ConcurrentHashMap 的空值约束是什么？",
+      "options": [],
+      "answer": -1,
+      "explanation": "原文明确指出‘ConcurrentHashMap 的键和值都不能为 null’，因此其空值约束是键和值均不能为 null。",
+      "evidenceId": "E6",
+      "evidence": "并发映射的空值约束是指 ConcurrentHashMap 的键和值都不能为 null。"
+    },
+    {
+      "id": "Q7",
+      "type": "BOOLEAN",
+      "stem": "当 CompletableFuture 因计算抛出异常而以 CompletionException 异常完成时，join 方法会直接抛出 CompletionException，get 方法会抛出包含相同原因的 ExecutionException。",
+      "options": [
+        "一致",
+        "不一致"
+      ],
+      "answer": 0,
+      "explanation": "原文指出‘join 直接抛出 CompletionException，get 抛出包含相同原因的 ExecutionException’，因此该陈述与原文一致。",
+      "evidenceId": "E7",
+      "evidence": "异步异常传播是指 CompletableFuture 因计算抛出异常而以 CompletionException 异常完成时，join 直接抛出 CompletionException，get 抛出包含相同原因的 ExecutionException。"
+    },
+    {
+      "id": "Q8",
+      "type": "SINGLE",
+      "stem": "下列哪一项正确描述了 CompletableFuture 的 allOf 方法的行为？",
+      "options": [
+        "allOf 方法返回一个完成时间最短的 CompletableFuture，其结果是所有传入阶段的完成结果的合并",
+        "allOf 方法在所有传入阶段完成后才完成，具体结果需要分别读取",
+        "allOf 方法仅在第一个传入阶段完成时就完成，其余阶段被忽略",
+        "allOf 方法返回一个新阶段，其完成时间是所有传入阶段的最小值，结果为传入阶段的集合"
+      ],
+      "answer": 1,
+      "explanation": "原文指出‘allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取’，因此正确选项是描述该行为的选项。",
+      "evidenceId": "E8",
+      "evidence": "异步汇合是指 CompletableFuture 的 allOf 返回的新阶段在所有传入阶段完成后才完成，具体结果需要分别读取。"
+    }
+  ],
+  "promptVersion": "m7-v3"
+}

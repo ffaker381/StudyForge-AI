@@ -1,0 +1,74 @@
+groups:
+  - name: studyforge
+    interval: 1m
+    rules:
+      - alert: StudyForgeScrapeFailed
+        expr: up{job="studyforge"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: '无法采集指标，检查进程、网络和采集令牌。'
+      - alert: StudyForgeNotReady
+        expr: studyforge_ready{job="studyforge"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: '实例持续未就绪，检查数据库、对象存储和投递链路。'
+      - alert: StudyForgeSamplerStale
+        expr: time() - studyforge_backlog_sample_timestamp_seconds{job="studyforge"} > 90
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: '积压采样已过期，检查数据库和调度线程。'
+      - alert: StudyForgeIndexStalled
+        expr: studyforge_index_stalled{job="studyforge"} > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: '索引连续失败至少五次，检查 Qdrant 和向量模型。'
+      - alert: StudyForgeDispatchOverdue
+        expr: studyforge_dispatch_overdue{job="studyforge"} > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: '存在超过 30 秒仍未投递的任务，检查调度器和队列。'
+      - alert: StudyForgeExpiredLeases
+        expr: studyforge_leases_expired{job="studyforge"} > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: '存在未回收的任务租约，检查心跳和回收任务。'
+      - alert: StudyForgeCleanupFailed
+        expr: studyforge_cleanup_failed{job="studyforge"} > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: '对象清理重试已耗尽，检查存储权限及失败记录。'
+      - alert: StudyForgePoisonMessage
+        expr: |
+          (increase(studyforge_incidents_total{job="studyforge",kind="poison"}[5m]) > 0)
+          or ((studyforge_incidents_total{job="studyforge",kind="poison"} > 0) unless studyforge_incidents_total{job="studyforge",kind="poison"} offset 5m)
+        labels: {severity: warning}
+        annotations:
+          summary: '已隔离非法消息，按摘要排查投递方。'
+      - alert: StudyForgeSchedulerErrors
+        expr: |
+          (increase(studyforge_incidents_total{job="studyforge",kind=~"dispatch|renew|recovery|delivery|index"}[5m]) >= 3)
+          or ((studyforge_incidents_total{job="studyforge",kind=~"dispatch|renew|recovery|delivery|index"} >= 3) unless studyforge_incidents_total{job="studyforge",kind=~"dispatch|renew|recovery|delivery|index"} offset 5m)
+        labels: {severity: warning}
+        annotations:
+          summary: '投递或调度多次出错，按 kind 检查日志。'
+      - alert: StudyForgeModelBlocked
+        expr: |
+          (increase(studyforge_model_blocked_total{job="studyforge"}[5m]) > 0)
+          or ((studyforge_model_blocked_total{job="studyforge"} > 0) unless studyforge_model_blocked_total{job="studyforge"} offset 5m)
+        labels: {severity: warning}
+        annotations:
+          summary: '模型调用被熔断，检查上游可用性及预算。'
+      - alert: StudyForgeTaskStops
+        expr: |
+          (increase(studyforge_task_failures_total{job="studyforge",next="stop"}[5m]) >= 3)
+          or ((studyforge_task_failures_total{job="studyforge",next="stop"} >= 3) unless studyforge_task_failures_total{job="studyforge",next="stop"} offset 5m)
+        labels: {severity: warning}
+        annotations:
+          summary: '同阶段同原因多次终止，检查失败记录和请求标识。'

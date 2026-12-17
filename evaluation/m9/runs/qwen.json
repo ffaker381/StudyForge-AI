@@ -1,0 +1,343 @@
+{
+  "label": "qwen",
+  "date": "2026-12-17T05:29:50.888Z",
+  "heapMiB": [
+    38.72,
+    77.72,
+    79.72,
+    148.72,
+    52.04,
+    54.04,
+    54.04,
+    59.04,
+    70.04,
+    76.04,
+    80.04,
+    85.04,
+    89.04,
+    89.04,
+    90.04,
+    91.04,
+    91.04,
+    92.04,
+    94.04,
+    95.04,
+    96.04,
+    96.04,
+    97.04,
+    97.04,
+    98.04,
+    98.04,
+    99.04,
+    100.04,
+    100.04,
+    101.04,
+    101.04,
+    102.04,
+    103.04,
+    103.04,
+    104.04,
+    107.04,
+    108.04,
+    109.04,
+    110.04,
+    112.04,
+    113.04,
+    114.04,
+    115.04,
+    117.04,
+    118.04,
+    119.04,
+    125.04,
+    134.04,
+    141.04,
+    148.04,
+    152.04,
+    156.04,
+    159.04,
+    160.04,
+    161.04,
+    162.04,
+    163.04,
+    164.04,
+    166.04,
+    168.04,
+    170.04,
+    170.04,
+    171.04,
+    172.04,
+    174.04,
+    176.04,
+    178.04,
+    179.04,
+    48.13,
+    50.13,
+    51.13,
+    52.13,
+    56.13,
+    57.13,
+    58.13,
+    59.13,
+    60.13,
+    61.13,
+    64.13,
+    65.13,
+    67.13,
+    68.13,
+    70.13,
+    71.13,
+    74.13,
+    76.13,
+    78.13,
+    80.13,
+    82.13,
+    84.13,
+    86.13,
+    87.13,
+    90.13,
+    91.13,
+    92.13,
+    99.13,
+    101.13
+  ],
+  "groups": [
+    {
+      "kind": "package",
+      "concurrency": 1,
+      "n": 1,
+      "errors": 0,
+      "elapsedMs": 44283.35,
+      "okPerSec": 0.023,
+      "p50": 44283.09,
+      "p95": 44283.09,
+      "records": [
+        {
+          "ms": 44283.09,
+          "analyzeMs": 7926.23,
+          "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+          "calls": 27,
+          "tokens": 12153,
+          "questions": 8,
+          "zipBytes": 9177,
+          "queueUpperMs": [
+            [
+              "PARSE",
+              "RUNNING",
+              4607
+            ],
+            [
+              "PARSE",
+              "RUNNING",
+              4612
+            ],
+            [
+              "PARSE",
+              "RUNNING",
+              4744
+            ],
+            [
+              "MERGE",
+              "RUNNING",
+              146
+            ],
+            [
+              "PLAN",
+              "RUNNING",
+              278
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              344
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              393
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              1493
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              7562
+            ],
+            [
+              "VALIDATE",
+              "RUNNING",
+              336
+            ],
+            [
+              "EXPORT",
+              "RUNNING",
+              128
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "package",
+      "concurrency": 2,
+      "n": 2,
+      "errors": 0,
+      "elapsedMs": 49930.94,
+      "okPerSec": 0.04,
+      "p50": 48497,
+      "p95": 49930.91,
+      "records": [
+        {
+          "ms": 48497,
+          "analyzeMs": 4381.86,
+          "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+          "calls": 25,
+          "tokens": 10594,
+          "questions": 8,
+          "zipBytes": 9243,
+          "queueUpperMs": [
+            [
+              "PARSE",
+              "SUCCEEDED",
+              428
+            ],
+            [
+              "PARSE",
+              "RUNNING",
+              470
+            ],
+            [
+              "PARSE",
+              "RUNNING",
+              492
+            ],
+            [
+              "MERGE",
+              "RUNNING",
+              343
+            ],
+            [
+              "PLAN",
+              "RUNNING",
+              321
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              7409
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              13334
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              14236
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              20178
+            ],
+            [
+              "VALIDATE",
+              "RUNNING",
+              110
+            ],
+            [
+              "EXPORT",
+              "RUNNING",
+              390
+            ]
+          ]
+        },
+        {
+          "ms": 49930.91,
+          "analyzeMs": 3194.58,
+          "model": "Qwen3-4B-Instruct-2507-Q4_K_M",
+          "calls": 28,
+          "tokens": 11533,
+          "questions": 8,
+          "zipBytes": 9151,
+          "queueUpperMs": [
+            [
+              "PARSE",
+              "SUCCEEDED",
+              301
+            ],
+            [
+              "PARSE",
+              "RUNNING",
+              236
+            ],
+            [
+              "PARSE",
+              "SUCCEEDED",
+              418
+            ],
+            [
+              "MERGE",
+              "SUCCEEDED",
+              476
+            ],
+            [
+              "PLAN",
+              "RUNNING",
+              313
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              237
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              1079
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              1940
+            ],
+            [
+              "GENERATE",
+              "RUNNING",
+              7917
+            ],
+            [
+              "VALIDATE",
+              "RUNNING",
+              7570
+            ],
+            [
+              "EXPORT",
+              "RUNNING",
+              107
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "dbStart": {
+    "slowSeconds": 10,
+    "slowCount": 0,
+    "digests": 151,
+    "statements": 17420,
+    "maxMs": 999.793,
+    "over100msDigests": 21
+  },
+  "dbEnd": {
+    "slowSeconds": 10,
+    "slowCount": 0,
+    "digests": 152,
+    "statements": 21646,
+    "maxMs": 999.793,
+    "over100msDigests": 21
+  }
+}

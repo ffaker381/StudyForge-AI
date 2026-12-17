@@ -1,0 +1,15 @@
+EQUIVALENT	试用期为十四天。	试用期为336小时。
+EQUIVALENT	演示会在九十分钟后过期。	演示有效期为1.5小时。
+EQUIVALENT	账单应在付款完成后生成。	付款完成后应生成账单。
+EQUIVALENT	值班员可以查看工单。	值班员允许查看工单。
+EQUIVALENT	租期为一百零五天。	租期为105天。
+CONFLICT	访客可以下载课件。	访客不得下载课件。
+CONFLICT	班车等待十五分钟。	班车等待20分钟。
+CONFLICT	会场支持刷卡。	会场不支持刷卡。
+CONFLICT	财务人员有权撤回申请。	财务人员无权撤回申请。
+UNRELATED	套餐赠送十条短信。	套餐赠送十个号码。
+UNRELATED	学生可以打印凭证。	教师不可以打印凭证。
+DIFFERENT_SCOPE	v1 租期为两天。	v2 租期为三天。
+SUPPLEMENT	寒假可延长借阅。	暑假不可延长借阅。
+SUPPLEMENT	员工必须登记。	员工可以查询。
+SUPPLEMENT	订单满100元免邮。	订单满200元赠礼。
