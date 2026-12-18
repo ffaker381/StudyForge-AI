@@ -1060,6 +1060,7 @@ class ProjectFlowTest {
     }
 
     @Test
+    @org.junit.jupiter.api.Order(2) // Verify real delivery before waiting for task events.
     @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(
             named = "SF_TEST_TRANSPORT",
             matches = "rocket")

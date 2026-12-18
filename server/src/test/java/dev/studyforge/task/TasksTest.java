@@ -168,6 +168,16 @@ class TasksTest {
     }
 
     @Test
+    void lateBrokerConfirmationCannotChangeCanceledSnapshot() {
+        assertThat(dispatch.reserve(parse.id())).isTrue();
+        tasks.cancel(owner, project);
+        var canceled = tasks.snapshot(owner, project);
+        assertThat(canceled.status()).isEqualTo("CANCELED");
+        dispatch.dispatched(parse.id(), "SENT");
+        assertThat(tasks.snapshot(owner, project).tasks()).isEqualTo(canceled.tasks());
+    }
+
+    @Test
     void redeliveryAndRepeatedConfirmationCommitOneResultPerStage() {
         tasks.start(owner, project, Phase.PARSE);
         assertThat(dispatch.reserve(parse.id())).isTrue();

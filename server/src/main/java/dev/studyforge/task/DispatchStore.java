@@ -80,7 +80,10 @@ class DispatchStore {
     void dispatched(long id, String status) {
         if ("SENT".equals(status)) {
             db.update(
-                    "UPDATE sub_task SET dispatch_status='SENT' WHERE id=? AND dispatch_status='SENDING'",
+                    """
+                UPDATE sub_task SET dispatch_status='SENT' WHERE id=? AND dispatch_status='SENDING'
+                  AND status IN ('PENDING','RETRY_WAIT')
+                """,
                     id);
         } else {
             db.update(
