@@ -47,7 +47,7 @@ node evaluation/checkpoints/report.cjs
 node evaluation/faults/report.cjs
 ```
 
-另可按[检查点实验](../evaluation/checkpoints/README.md)启动隔离服务，运行 `node evaluation/checkpoints/interrupt.cjs repair`。脚本会实际创建项目，模拟两道缺题和一次审核中断，核对修复调用次数、证据唯一性和续审结果。上面的离线脚本仅核对历史记录。
+另可按[检查点实验](../evaluation/checkpoints/README.md)启动隔离服务，运行 `node evaluation/checkpoints/interrupt.cjs repair`。脚本会实际创建项目，模拟两道缺题和一次审核中断，核对修复调用次数、证据唯一性和续审结果。再执行 `node evaluation/checkpoints/interrupt.cjs handbook` 核对手册错引、缺段、改写被拒和逐字引用。执行 `node evaluation/checkpoints/interrupt.cjs rewrite` 模拟原题超出原文范围，检查同一原文重出一题并复审。上面的离线脚本仅核对历史记录。
 
 更多语料、脚本和测试条件见[评测目录](../evaluation/README.md)。
 

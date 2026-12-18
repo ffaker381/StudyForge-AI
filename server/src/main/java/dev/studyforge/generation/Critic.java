@@ -1,6 +1,7 @@
 package dev.studyforge.generation;
 
 import dev.studyforge.generation.StudyPack.*;
+import dev.studyforge.knowledge.FactRules;
 import dev.studyforge.task.Tasks;
 import java.text.Normalizer;
 import java.util.*;
@@ -113,7 +114,8 @@ public class Critic {
                     };
             var veto = EvidenceRules.check(p.text(), statement);
             if (veto != Verdict.PASS) return veto;
-            if (q.type().equals("SHORT") && lostQualifier(p.text(), q.stem() + statement))
+            if (lostQualifier(
+                    p.text(), q.type().equals("SHORT") ? q.stem() + statement : statement))
                 return Verdict.INSUFFICIENT_EVIDENCE;
         }
         var prompt =
@@ -126,11 +128,6 @@ public class Critic {
         var decision = assess(task, prompt);
         var support = support(decision);
         if (support != Verdict.PASS || q.type().equals("SHORT")) return support;
-        if (client.remote() && (q.type().equals("SINGLE") || q.answer() == 0)) {
-            String claim =
-                    q.stem() + (q.type().equals("SINGLE") ? q.options().get(q.answer()) : "");
-            if (lostQualifier(p.text(), claim)) return Verdict.INSUFFICIENT_EVIDENCE;
-        }
         if (q.type().equals("BOOLEAN")) {
             if (decision.truth() == null) return Verdict.UNVERIFIED;
             return decision.truth() == (q.answer() == 0) ? Verdict.PASS : Verdict.WRONG_ANSWER;
@@ -147,9 +144,9 @@ public class Critic {
         if (paragraph == null || paragraph.text() == null || paragraph.text().isBlank())
             return Verdict.FORMAT;
         if (p == null || !p.id().equals(paragraph.evidenceId())) return Verdict.INVALID_CITATION;
+        if (paragraph.text().equals(p.text())) return Verdict.PASS;
         // One short paraphrase per claim. Require literal evidence when a model adds an assertion.
         if (client.remote()
-                && !paragraph.text().equals(p.text())
                 && (lostQualifier(p.text(), paragraph.text())
                         || paragraph.text().matches("(?s).*[。！？]\\s*\\S.*")
                         || (paragraph.text().contains("无法") && !p.text().contains("无法"))))
@@ -163,9 +160,9 @@ public class Critic {
     // Ignore the term itself. Minor insertions and a trailing question cannot disguise a copied
     // definition.
     private static boolean copiesDefinition(String stem, String text) {
-        String[] parts = normalize(text).split("是指|指的是", 2);
-        if (parts.length != 2) return false;
-        String definition = parts[1].replaceAll("[。.!?]+$", "");
+        var parsed = FactRules.definition(normalize(text));
+        if (parsed == null || !parsed.explicit()) return false;
+        String definition = parsed.body().replaceAll("[。.!?]+$", "");
         if (definition.length() < 16) return false;
         int matched = 0;
         for (int i = 0; i + 2 < definition.length(); i++)

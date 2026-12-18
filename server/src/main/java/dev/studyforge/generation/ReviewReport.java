@@ -12,8 +12,7 @@ record ReviewReport(
         Map<String, Part> accepted,
         List<Trial> trials,
         Map<Long, String> names,
-        int conflicts,
-        List<GoalReview.Check> goals) {
+        int conflicts) {
     private Coverage coverage(boolean book) {
         var expected = new LinkedHashSet<Long>();
         for (var chapter : plan.chapters())
@@ -69,31 +68,9 @@ record ReviewReport(
                         .append(" 题，缺 ")
                         .append(empty)
                         .append(" 章。\n");
-        if (!goals.isEmpty()) {
-            report.append("- 学习目标核对（最多 8 项，仅核对成品与引用原句中的字面命中，需自行判断讲解深度）\n");
-            for (var check : goals) {
-                report.append("  - ")
-                        .append(StudyPack.safe(check.term()))
-                        .append(" · ")
-                        .append(
-                                check.evidenceId() == null
-                                        ? "待核对，未找到共同命中"
-                                        : "已命中，证据 " + StudyPack.safe(check.evidenceId()))
-                        .append("\n");
-            }
-        } else report.append("- 学习目标未拆出可核对的短语，请人工核对。\n");
         counts.forEach(
                 (name, n) ->
                         report.append("- ").append(name).append(" · ").append(n).append(" 次\n"));
-        last.values().stream()
-                .filter(t -> t.verdict() != PASS)
-                .forEach(
-                        t ->
-                                report.append("- ")
-                                        .append(t.key())
-                                        .append(" · ")
-                                        .append(t.verdict().reason)
-                                        .append("，未交付\n"));
         report.append("\n审核以已上传资料为依据，无法证明原始资料本身正确。\n\n");
         return new Summary(
                 version,

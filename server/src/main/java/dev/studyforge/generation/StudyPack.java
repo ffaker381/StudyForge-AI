@@ -1,6 +1,7 @@
 package dev.studyforge.generation;
 
 import dev.studyforge.document.SourceParser.Chunk;
+import dev.studyforge.knowledge.FactRules;
 import dev.studyforge.knowledge.KnowledgeStore.Claim;
 import dev.studyforge.knowledge.KnowledgeStore.Evidence;
 import dev.studyforge.retrieval.Retrieval;
@@ -56,8 +57,6 @@ public record StudyPack(
     private static final Pattern BREAK = Pattern.compile("(?<=[。！？!?])|(?<=\\.)\\s+|\\R");
     private static final Pattern NUMBER =
             Pattern.compile("(?<![\\p{IsLatin}\\d.])\\d{1,6}(?!\\d|\\.\\d)");
-    private static final Pattern DEFINITION =
-            Pattern.compile("^(.{2,24}?)(?:是指|指的是|是|用于|包括|指)(.{3,})$");
     private static final Pattern CONDITION = Pattern.compile("^(.{2,24}?[后时])(?:，|,)?(.{3,})$");
     private static final Pattern TERM =
             Pattern.compile("[\\p{IsLatin}][\\p{IsLatin}\\d_]{2,}|[\\p{IsHan}]{2,4}");
@@ -245,12 +244,12 @@ public record StudyPack(
                     "原文数值为 " + number.group() + "。",
                     point.id());
         }
-        var definition = DEFINITION.matcher(text);
-        if (definition.matches() && !definition.group(1).endsWith("不")) {
+        var definition = FactRules.definition(text);
+        if (definition != null && definition.body().length() >= 3) {
             return new Question(
                     id,
                     "SHORT",
-                    "请根据原文解释「" + definition.group(1) + "」的含义。",
+                    "请根据原文解释「" + definition.term() + "」的含义。",
                     List.of(),
                     -1,
                     text,

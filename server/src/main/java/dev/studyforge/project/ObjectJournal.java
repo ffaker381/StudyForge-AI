@@ -31,7 +31,8 @@ class ObjectJournal {
     }
 
     private static LocalDateTime now() {
-        return LocalDateTime.now(ZoneOffset.UTC);
+        // Match due_at DATETIME(3) so immediate cleanup cannot round into the future.
+        return LocalDateTime.now(ZoneOffset.UTC).truncatedTo(java.time.temporal.ChronoUnit.MILLIS);
     }
 
     // Autocommit the ticket before PUT. Never hold a database transaction during network I/O.

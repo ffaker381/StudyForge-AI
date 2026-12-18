@@ -42,11 +42,9 @@
 
 同一个[隔离测试类](../../server/src/test/java/dev/studyforge/task/SchedulerIsolationTest.java)注入提交成功、租约撤销、连续锁冲突及未知错误，分别断言只准备一次、无权发布时丢弃、重试有界和未知错误不自动重试。实际锁冲突的出现依赖并发时序。
 
-## M23 检索与目标审核
+## M32 单次章节查询
 
-[目标拆解](../../server/src/main/java/dev/studyforge/generation/GoalReview.java)按常见分隔符提取最多 8 个短语，每个短语 2～48 字符。多个目标时按与章节标题和重点的字面匹配优先选择两个补充查询。每路去重后按 1/(60 + 名次) 求和，保留前 32 个片段编号。部分失败保留其他结果并标记降级。并发首次选材仍可能重复检索，只有一份排序快照生效。
-
-[验证用例](../../server/src/test/java/dev/studyforge/generation/GoalReviewTest.java)覆盖三路中一路失败、旧报告可读、干扰项不计命中、引用与成品需共同命中。报告输出首个匹配的证据编号。目标核对不判断语义充分性，不触发额外模型调用或自动改变交付状态。
+M23 的多目标拆分、二次融合和逐词核对已移除。当前[章节选材](../../server/src/main/java/dev/studyforge/generation/EvidenceSelector.java)直接使用混合检索的顺序。[验证用例](../../server/src/test/java/dev/studyforge/generation/EvidenceSelectorTest.java)覆盖多目标单次查询、片段去重、检索降级、中断和旧报告读取。下方原始计数仅对应历史版本。
 
 ## 运行指标和规模
 

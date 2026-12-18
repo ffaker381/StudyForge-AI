@@ -9,6 +9,18 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class CriticTest {
+    @Test
+    void verbatimSourceNeedsNoModelAndStillRequiresMatchingId() {
+        var model = mock(AgentClient.class);
+        when(model.remote()).thenReturn(true);
+        var judge = new Critic(model);
+        var point = new Point("E1", 1, "教材", "缓存有效期为 30 秒。");
+        assertThat(judge.paragraph(null, new Paragraph(point.text(), "E2"), point))
+                .isEqualTo(INVALID_CITATION);
+        assertThat(judge.paragraph(null, new Paragraph(point.text(), "E1"), point)).isEqualTo(PASS);
+        verify(model, never()).run(any(), anyString(), anyString(), any(), any(), any());
+    }
+
     final AgentClient client = mock(AgentClient.class);
     final Critic critic = new Critic(client);
     final Point source = new Point("E1", 1, "第 1 段", "最多自动重试 3 次。", 1L, List.of());

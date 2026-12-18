@@ -13,8 +13,6 @@ public final class Knowledge {
     private static final Pattern SENTENCE = Pattern.compile("[^。！？!?\\r\\n]+[。！？!?]?");
     private static final Pattern COUNT =
             Pattern.compile("(?:重试|再投递?|再试|重投|重发)(?:上限|次数|最多|为|是|可|不超过|:|：)*(\\d+)(次|回)");
-    private static final Pattern DEFINITION =
-            Pattern.compile("^(.{2,32}?)(?:是指|指的是|是|用于|包括|指|：|:)");
 
     public record Candidate(
             String concept,
@@ -58,7 +56,7 @@ public final class Knowledge {
                 int start = body.indexOf(text, matcher.start());
                 String scope = version(text);
                 if (scope.isBlank()) scope = inherited;
-                var item = classify(text, start, scope, chunk.heading());
+                var item = classify(text, start, scope);
                 if (item.start() >= 0
                         && body.substring(item.start(), item.end()).equals(item.quote()))
                     items.add(item);
@@ -80,39 +78,28 @@ public final class Knowledge {
             Pattern.compile(
                     "(?<![\\dvV.])(\\d{1,18}(?:\\.\\d{1,9})?)(毫秒|秒钟?|分钟|小时|天|次|个|条|MB|GB|%)(?!\\d)");
 
-    private static Candidate classify(String text, int start, String scope, String heading) {
+    private static Candidate classify(String text, int start, String scope) {
         String normalized = text.replaceAll("\\s+", "").replaceAll("[。.!！]$", "");
-        String numbers = FactRules.numbers(normalized);
         normalized = OBLIGATION.matcher(normalized).replaceFirst("$3$2$4$1");
-        var passive = PASSIVE.matcher(normalized);
-        if (passive.matches()) normalized = passive.group(2) + passive.group(3) + passive.group(1);
-        numbers = EXPIRY.matcher(numbers).replaceFirst("$1有效期为$2");
-        var count = COUNT.matcher(numbers);
-        String facet = "TEXT", value = "", key = normalized;
-        var definition = DEFINITION.matcher(normalized);
+        normalized = PASSIVE.matcher(normalized).replaceFirst("$2$3$1");
+        String numbers = EXPIRY.matcher(FactRules.numbers(normalized)).replaceFirst("$1有效期为$2");
+        var definition = FactRules.definition(normalized);
         String concept =
-                definition.find()
-                        ? definition.group(1)
-                        : heading.isBlank()
-                                ? normalized.substring(0, Math.min(24, normalized.length()))
-                                : heading;
-        // A definition and its expansion can be identical even when the file headings differ.
-        var defined = Pattern.compile("^([^，,。]{2,36}?)(?:是指|指的是|是|指)(.+)$").matcher(normalized);
-        boolean hasDefinition = defined.matches() && !defined.group(1).endsWith("不");
-        if (hasDefinition) {
-            concept = defined.group(1);
-            key = concept + "是" + defined.group(2);
-        }
-        // Compare permissions using the same definition form as the other claims.
-        // "是指" and "指的是" must not become different permission subjects.
+                definition == null
+                        ? normalized.substring(0, Math.min(48, normalized.length()))
+                        : definition.term();
+        String key = normalized, facet = "TEXT", value = "";
+        if (definition != null && (definition.explicit() || definition.verb().equals("指")))
+            key = concept + "是" + definition.body();
         var permission = FactRules.permission(key);
         if (permission != null) {
-            if (!hasDefinition) concept = permission.subject();
+            if (definition == null) concept = permission.subject();
             facet = permission.facet();
             value = permission.value();
             key = facet + "=" + value + (normalized.contains("暂不支持") ? ":TEMP" : "");
         } else if (numbers.matches(".*(?:重试|再投|再试|重投|重发|首次投递|共投递|投递成功).*")) {
             concept = "消息重试策略";
+            var count = COUNT.matcher(numbers);
             if (count.find() && !numbers.matches(".*(?:不能|禁止|不可|不得|至少|不少于|不允许|并非|不是).*")) {
                 facet = "RETRIES";
                 value = count.group(1);
@@ -128,10 +115,6 @@ public final class Knowledge {
                 key = facet + "=" + value;
             } else if (numbers.matches(".*(?:含首次|共投递|总投递).*\\d+(?:次|回).*")) {
                 facet = "TOTAL";
-            } else if (numbers.matches(".*(?:成功|完成).*(?:停止|终止|不再).*")) {
-                facet = "STOP";
-                if (numbers.matches("(?:投递)?成功(?:后)?(?:即|立即|就)?(?:停止|终止|不再)重试"))
-                    key = "STOP_ON_SUCCESS";
             }
         } else {
             var numeric = SETTING.matcher(numbers);
@@ -142,11 +125,9 @@ public final class Knowledge {
                 facet = "SETTING:" + prefix + base + numbers.substring(numeric.end());
                 value = FactRules.amount(numeric.group(1), unit).toPlainString();
                 key = facet + "=" + value;
-                if (!hasDefinition && !prefix.isBlank()) concept = prefix;
+                if (definition == null && !prefix.isBlank()) concept = prefix;
             }
         }
-        if (facet.equals("TEXT") && key.equals(normalized) && !definition.reset().find())
-            concept = normalized.substring(0, Math.min(48, normalized.length()));
         return new Candidate(
                 shorten(concept), scope, facet, key, value, start, start + text.length(), text);
     }

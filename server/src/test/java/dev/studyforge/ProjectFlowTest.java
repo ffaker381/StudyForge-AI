@@ -864,9 +864,10 @@ class ProjectFlowTest {
         assertThat(report.path("repaired").asInt()).isEqualTo(2);
         assertThat(report.at("/quiz/covered").asInt()).isEqualTo(3);
         assertThat(report.path("markdown").asText())
-                .contains("引用不在已核验证据内", "独立作答不一致", "修复通过 2 项", "学习目标核对", "对照版本差异")
-                .doesNotContain("局部重规划");
+                .contains("引用不在已核验证据内", "独立作答不一致", "修复通过 2 项")
+                .doesNotContain("局部重规划", "学习目标核对");
         var result = a.request("GET", path + "/artifacts", null, 200);
+        assertThat(result.at("/pack/goal").asText()).isEqualTo("对照版本差异");
         assertThat(result.toString()).doesNotContain("E999");
         assertThat(result.at("/pack/questions")).hasSize(3);
         assertThat(

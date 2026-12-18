@@ -22,6 +22,12 @@
 
 在同一模拟环境中执行 `node evaluation/checkpoints/interrupt.cjs repair`。每个题批故意漏掉最后一题，共留下两处缺口。第七次审核（首道补题的审核）首次返回 HTTP 503。脚本检查两次改写、无额外分配调用、审核恢复后无重复成功审核、八个不同证据以及 ZIP 下载。结果写入 `.local/onepass/repair.json`，与上方历史对照数据分开。
 
+## M35 手册回退与重新出题
+
+用同一模拟服务运行 `node evaluation/checkpoints/interrupt.cjs handbook`。在一章中遗漏一段、伪造一个引用、拒绝一段改写，其余逐字引用。脚本逐段比较交付内容与选材原文，检查全程仅发生一次规划、一次章节生成、一次改写审核，并验证 ZIP 可下载。模型返回预设判定，用于验证流程。
+
+运行 `node evaluation/checkpoints/interrupt.cjs rewrite`，让审核模型拒绝第一条证据对应的原题。检查同一条证据上重出一题，八题共九次审核，原题未交付。
+
 ## 保存什么，什么时候复用
 
 [ReviewCheckpoints](../../server/src/main/java/dev/studyforge/generation/ReviewCheckpoints.java) · [QualityReview](../../server/src/main/java/dev/studyforge/generation/QualityReview.java) · [ReviewStore](../../server/src/main/java/dev/studyforge/project/ReviewStore.java)
@@ -98,6 +104,8 @@ mvn spring-boot:run
 node evaluation/checkpoints/interrupt.cjs control
 node evaluation/checkpoints/interrupt.cjs resumed
 node evaluation/checkpoints/interrupt.cjs repair
+node evaluation/checkpoints/interrupt.cjs handbook
+node evaluation/checkpoints/interrupt.cjs rewrite
 node evaluation/checkpoints/report.cjs
 ```
 

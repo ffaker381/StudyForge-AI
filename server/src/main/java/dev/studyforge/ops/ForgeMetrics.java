@@ -80,15 +80,12 @@ public class ForgeMetrics {
         meters.counter("studyforge.model.admission.rejected", "reason", outcome).increment();
     }
 
-    public enum Decision {
-        RETRIEVAL_OK,
-        RETRIEVAL_DEGRADED,
-        GOAL_MATCHED,
-        GOAL_UNCONFIRMED
-    }
-
-    public void decision(Decision outcome) {
-        meters.counter("studyforge.review.decisions", "outcome", outcome.name()).increment();
+    public void retrieval(boolean degraded) {
+        meters.counter(
+                        "studyforge.review.decisions",
+                        "outcome",
+                        degraded ? "RETRIEVAL_DEGRADED" : "RETRIEVAL_OK")
+                .increment();
     }
 
     public void model(String role, String code, long nanos, int input, int output) {

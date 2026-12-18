@@ -7,6 +7,21 @@ import java.util.regex.Pattern;
 public final class FactRules {
     private FactRules() {}
 
+    private static final Pattern DEFINITION =
+            Pattern.compile("^([^，,。！？!?]{2,36}?)(是指|指的是|是|指|用于|包括|：|:)(.+)$");
+
+    public record Definition(String term, String verb, String body) {
+        public boolean explicit() {
+            return verb.equals("是指") || verb.equals("指的是");
+        }
+    }
+
+    public static Definition definition(String text) {
+        var match = DEFINITION.matcher(text);
+        if (!match.matches() || match.group(1).strip().endsWith("不")) return null;
+        return new Definition(match.group(1).strip(), match.group(2), match.group(3));
+    }
+
     private static final String DIGITS = "零一二三四五六七八九";
     private static final Pattern NUMBER =
             Pattern.compile(

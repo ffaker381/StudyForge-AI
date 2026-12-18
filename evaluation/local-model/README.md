@@ -2,6 +2,8 @@
 
 [下载 Java 并发学习包](../sample/StudyForge-M7.zip) · [三份输入与出处](sources.md) · [大纲、成品及调用明细](accepted.json) · [对照数据](comparison.json)
 
+本文记录 M7 的历史结果。当前验收脚本上传后直接开始生成，无需确认或编辑大纲。新版提示和测试结果以本次运行输出为准。
+
 ## 验收方法
 
 2026-12-17 在本机运行 Qwen3-4B-Instruct-2507-Q4_K_M。前端经开发代理访问 Spring Boot，后端沿用 MySQL、Redis、RocketMQ、MinIO、Qdrant 和本地 BGE。所有模型请求均由本机处理，付费 API 调用 0 次，API 费用 0 元。Token 来自本机推理计数器，未换算为云端账单，未计硬件和电费。采样设置固定，但批次调度和推理环境仍可能导致结果不同。

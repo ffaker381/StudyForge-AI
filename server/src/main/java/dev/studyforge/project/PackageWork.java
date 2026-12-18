@@ -130,8 +130,7 @@ class PackageWork implements TaskWork {
                     yield new Prepared(() -> store.accept(id), "{\"validated\":true}");
                 }
                 var draft = reviews.draft(id, task.version());
-                var checked =
-                        review.review(task, project.getGoal(), plan, draft.parts(), draft.reused());
+                var checked = review.review(task, plan, draft.parts(), draft.reused());
                 var pack =
                         executor.assemble(
                                 id,

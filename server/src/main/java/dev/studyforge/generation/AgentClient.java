@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Slf4j
 public class AgentClient {
-    public static final String PROMPT_VERSION = "m7-v3";
+    public static final String PROMPT_VERSION = "m7-v4";
 
     public static class ModelFailure extends IllegalStateException {
         public final String code;

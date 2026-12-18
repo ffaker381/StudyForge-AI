@@ -72,6 +72,19 @@ class OptimizationTest {
                 .isEmpty();
     }
 
+    @Test
+    void handlesMoreThanTwelveCandidatesAndEightGaps() {
+        var gaps = new ArrayList<Gap>();
+        var sources = new ArrayList<Point>();
+        for (int i = 1; i <= 16; i++) {
+            gaps.add(new Gap("Q" + i, "E" + i));
+            sources.add(point(i, "A"));
+        }
+        var result = RepairMatcher.match(gaps, sources, Set.of());
+        assertThat(result.values()).containsExactlyInAnyOrderElementsOf(sources);
+        for (var gap : gaps) assertThat(result.get(gap.slot()).id()).isNotEqualTo(gap.previous());
+    }
+
     static Point point(long n, String file) {
         String text = "abcdefghij";
         return new Point(

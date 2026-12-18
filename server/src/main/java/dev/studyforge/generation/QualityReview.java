@@ -5,10 +5,8 @@ import static dev.studyforge.generation.Critic.Verdict.*;
 import dev.studyforge.generation.AgentExecutor.Part;
 import dev.studyforge.generation.Critic.Verdict;
 import dev.studyforge.generation.StudyPack.*;
+import dev.studyforge.knowledge.FactRules;
 import dev.studyforge.knowledge.KnowledgeStore;
-import dev.studyforge.ops.ForgeMetrics;
-import dev.studyforge.ops.ForgeMetrics.Decision;
-import dev.studyforge.retrieval.Retrieval;
 import dev.studyforge.retrieval.VectorStore;
 import dev.studyforge.task.Tasks;
 import java.nio.charset.StandardCharsets;
@@ -26,11 +24,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class QualityReview {
     private final ReviewCheckpoints checkpoints;
-    private final ForgeMetrics metrics;
     private final Critic critic;
     private final AgentClient agent;
     private final KnowledgeStore knowledge;
-    private final Retrieval retrieval;
     private final VectorStore vectors;
     private final JdbcTemplate db;
     private static final int MAX_ROUNDS = 2;
@@ -65,9 +61,8 @@ public class QualityReview {
 
     record Raw(String text, String hash) {}
 
-    public Result review(
-            Tasks.Claim task, String goal, Plan plan, Map<String, Part> parts, Set<String> reused) {
-        return new Session(task, plan, parts, reused).run(goal);
+    public Result review(Tasks.Claim task, Plan plan, Map<String, Part> parts, Set<String> reused) {
+        return new Session(task, plan, parts, reused).run();
     }
 
     private final class Session {
@@ -121,7 +116,7 @@ public class QualityReview {
             conflicts = groups.size();
         }
 
-        Result run(String goal) {
+        Result run() {
             reviewOriginals();
             for (int round = 1; round <= MAX_ROUNDS && !exhausted; round++) {
                 var pending =
@@ -135,7 +130,7 @@ public class QualityReview {
                 if (pending.isEmpty()) break;
                 repair(pending, round);
             }
-            return finish(goal);
+            return finish();
         }
 
         private void reviewOriginals() {
@@ -154,16 +149,17 @@ public class QualityReview {
         }
 
         private void repair(List<Slot> pending, int round) {
-            var changes = assignSources(pending, round);
-            var reserved = new HashSet<String>();
-            changes.values().forEach(p -> reserved.add(p.id()));
-            for (var slot : pending) {
-                if (exhausted) break;
-                var cause = failures.get(key(slot));
-                var source = changes.get(key(slot));
-                if (source == null || used.contains(source.id()))
-                    source = replacement(slot, cause, round, reserved);
-                if (source != null) repairOne(slot, round, cause, source);
+            var byChapter = new LinkedHashMap<Integer, List<Slot>>();
+            for (var slot : pending)
+                byChapter.computeIfAbsent(slot.job().chapter(), i -> new ArrayList<>()).add(slot);
+            for (var group : byChapter.values()) {
+                if (exhausted) return;
+                var sources = assignSources(group);
+                for (var slot : group) {
+                    if (exhausted) return;
+                    var source = sources.get(key(slot));
+                    if (source != null) repairOne(slot, round, failures.get(key(slot)), source);
+                }
             }
         }
 
@@ -188,7 +184,7 @@ public class QualityReview {
             }
         }
 
-        private Result finish(String goal) {
+        private Result finish() {
             for (var job : plan.jobs())
                 if (!job.book()) {
                     var questions = new ArrayList<Question>();
@@ -215,16 +211,7 @@ public class QualityReview {
                                     questions,
                                     input.get(job.key()).degraded()));
                 }
-            var goals = GoalReview.check(goal, accepted.values());
-            goals.forEach(
-                    g ->
-                            metrics.decision(
-                                    g.evidenceId() == null
-                                            ? Decision.GOAL_UNCONFIRMED
-                                            : Decision.GOAL_MATCHED));
-            var report =
-                    new ReviewReport(
-                            task.version(), plan, accepted, trials, names, conflicts, goals);
+            var report = new ReviewReport(task.version(), plan, accepted, trials, names, conflicts);
             return new Result(accepted, trials, report.summary(), agent.modelName());
         }
 
@@ -257,69 +244,47 @@ public class QualityReview {
         private void chapter(Plan.Job job, Part part) {
             var inputs = verifiedInputs(job, part);
             var paragraphs = new ArrayList<Paragraph>();
-            var refs = new LinkedHashSet<Point>();
+            var refs = new ArrayList<Point>();
             boolean copy = reused.contains(job.key());
             // The model may stop early, reorder evidence or cite the same item twice.
-            var byId = new LinkedHashMap<String, Paragraph>();
-            var extras = new ArrayDeque<Paragraph>();
+            var byId = new HashMap<String, Paragraph>();
+            boolean extra = false;
             for (var value : part.paragraphs()) {
                 if (value == null) continue;
                 if (!inputs.containsKey(value.evidenceId())
-                        || byId.putIfAbsent(value.evidenceId(), value) != null) extras.add(value);
+                        || byId.putIfAbsent(value.evidenceId(), value) != null) extra = true;
             }
             int i = 0;
-            for (Point source : inputs.values()) {
+            for (var source : inputs.values()) {
                 String key = job.key() + ":" + (++i);
                 var paragraph = byId.get(source.id());
-                if (paragraph == null) paragraph = extras.poll();
-                for (int round = 0; round <= MAX_ROUNDS; round++) {
-                    final Point ref = source;
-                    final Paragraph current = paragraph;
-                    Verdict result =
-                            paragraph == null
-                                    ? MISSING_PARAGRAPH
-                                    : !source.id().equals(paragraph.evidenceId())
-                                            ? INVALID_CITATION
-                                            : copy
-                                                    ? PASS
-                                                    : saved.compute(
-                                                            key,
-                                                            round,
-                                                            "PARAGRAPH",
-                                                            List.of(current, ref),
-                                                            Verdict.class,
-                                                            () ->
-                                                                    assess(
-                                                                            () ->
-                                                                                    critic
-                                                                                            .paragraph(
-                                                                                                    task,
-                                                                                                    current,
-                                                                                                    ref)));
-                    boolean stop =
-                            result == PASS || copy || result == BUDGET || round == MAX_ROUNDS;
-                    trials.add(
-                            new Trial(
-                                    job.key(),
+                Verdict outcome;
+                if (paragraph == null) outcome = MISSING_PARAGRAPH;
+                else if (copy || source.text().equals(paragraph.text())) outcome = PASS;
+                else
+                    outcome =
+                            saved.compute(
                                     key,
-                                    round,
-                                    result,
-                                    result == PASS
-                                            ? (copy ? "REUSE" : "ACCEPT")
-                                            : stop ? "EXCLUDE" : "REWRITE",
-                                    null,
-                                    source));
-                    if (result == PASS) {
-                        paragraphs.add(paragraph);
-                        refs.add(source);
-                        break;
-                    }
-                    if (stop) break;
-                    // A literal excerpt is the most conservative paragraph repair.
-                    paragraph = new Paragraph(source.text(), source.id());
+                                    0,
+                                    "PARAGRAPH",
+                                    List.of(paragraph, source),
+                                    Verdict.class,
+                                    () -> assess(() -> critic.paragraph(task, paragraph, source)));
+                String action =
+                        outcome == PASS
+                                ? (copy ? "REUSE" : "ACCEPT")
+                                : (copy ? "EXCLUDE" : "EXCERPT");
+                trials.add(new Trial(job.key(), key, 0, outcome, action, null, source));
+                if (outcome == PASS) paragraphs.add(paragraph);
+                else {
+                    if (copy) continue;
+                    // The source passed offset, digest, status and chapter checks before selection.
+                    paragraphs.add(new Paragraph(source.text(), source.id()));
+                    trials.add(new Trial(job.key(), key, 1, PASS, "ACCEPT", null, source));
                 }
+                refs.add(source);
             }
-            if (inputs.isEmpty() || !extras.isEmpty()) {
+            if (inputs.isEmpty() || extra)
                 trials.add(
                         new Trial(
                                 job.key(),
@@ -329,9 +294,7 @@ public class QualityReview {
                                 "EXCLUDE",
                                 null,
                                 null));
-            }
-            accepted.put(
-                    job.key(), new Part(List.copyOf(refs), paragraphs, List.of(), part.degraded()));
+            accepted.put(job.key(), new Part(refs, paragraphs, List.of(), part.degraded()));
         }
 
         private void prepareQuiz(Plan.Job job, Part part) {
@@ -395,155 +358,87 @@ public class QualityReview {
                             ? (s.reused() ? "REUSE" : "ACCEPT")
                             : round == MAX_ROUNDS || s.reused() || result == BUDGET
                                     ? "EXCLUDE"
-                                    : result == INSUFFICIENT_EVIDENCE || result == INVALID_CITATION
-                                            ? "RETRIEVE_MORE"
-                                            : result == DUPLICATE || result == MISSING
-                                                    ? "REFILL"
-                                                    : "REWRITE";
+                                    : canRewrite(result) ? "REWRITE" : "REFILL";
             trials.add(new Trial(s.job().key(), key(s), round, result, action, q, source));
         }
 
-        private Map<String, Point> assignSources(List<Slot> pending, int round) {
-            var changes = new HashMap<String, Point>();
-            var byChapter = new LinkedHashMap<Integer, List<Slot>>();
-            for (var slot : pending) {
-                var reason = failures.get(key(slot));
-                if (round == 1
-                        && !Set.of(MISSING, DUPLICATE, INVALID_CITATION, INSUFFICIENT_EVIDENCE)
-                                .contains(reason)) continue;
-                byChapter.computeIfAbsent(slot.job().chapter(), i -> new ArrayList<>()).add(slot);
-            }
-            for (var group : byChapter.values()) {
-                var gaps = new ArrayList<RepairMatcher.Gap>();
-                var options = new LinkedHashMap<String, Point>();
-                for (var slot : group.stream().limit(8).toList()) {
-                    gaps.add(new RepairMatcher.Gap(key(slot), previousIds.get(key(slot))));
-                    var suggested = replacement(slot, failures.get(key(slot)), round, Set.of());
-                    if (suggested != null) options.put(suggested.id(), suggested);
-                }
-                for (var p : candidates(group.getFirst().job())) {
-                    if (options.size() >= 12) break;
-                    options.putIfAbsent(p.id(), p);
-                }
-                changes.putAll(RepairMatcher.match(gaps, options.values(), covered));
-            }
-            return changes;
+        private boolean canRewrite(Verdict cause) {
+            return switch (cause) {
+                case FORMAT,
+                        OPTIONS,
+                        WRONG_ANSWER,
+                        MULTIPLE_ANSWERS,
+                        CONTRADICTION,
+                        INSUFFICIENT_EVIDENCE ->
+                        true;
+                default -> false;
+            };
         }
 
-        private List<Point> candidates(Plan.Job job) {
-            return points.values().stream()
-                    .filter(
-                            p ->
-                                    allowed(job, p)
-                                            && !used.contains(p.id())
-                                            && p.text().length() <= 300
-                                            && StudyPack.question(p, 1) != null)
-                    .sorted(Comparator.comparing((Point p) -> covered.contains(p.conceptId())))
-                    .toList();
-        }
-
-        private Point replacement(Slot slot, Verdict cause, int round, Set<String> reserved) {
-            // A bad question can be rewritten from a sound reference. A bad reference must change.
-            Point original = points.get(previousIds.get(key(slot)));
-            boolean reusable =
-                    allowed(slot.job(), original)
-                            && !used.contains(original.id())
-                            && !reserved.contains(original.id())
-                            && Set.of(
-                                            FORMAT,
-                                            OPTIONS,
-                                            WRONG_ANSWER,
-                                            MULTIPLE_ANSWERS,
-                                            CONTRADICTION)
-                                    .contains(cause);
-            if (round == 1 && reusable) return original;
-            var candidates =
-                    candidates(slot.job()).stream()
-                            .filter(
-                                    p ->
-                                            !reserved.contains(p.id())
-                                                    && !p.id().equals(previousIds.get(key(slot))))
-                            .toList();
-            if (candidates.isEmpty()) return reusable ? original : null;
-            if (cause == INVALID_CITATION || cause == INSUFFICIENT_EVIDENCE) {
-                var chapter = plan.chapters().get(slot.job().chapter());
-                var target = candidates.getFirst().conceptId();
-                try {
-                    var result =
-                            retrieval.search(
-                                    task.owner(),
-                                    task.project(),
-                                    EvidenceSelector.query(
-                                            chapter,
-                                            names.getOrDefault(target, "") + " " + cause.reason),
-                                    target);
-                    for (var hit : result.hits())
-                        for (var candidate : candidates)
-                            if (candidate.sources().stream()
-                                    .anyMatch(e -> e.chunkId() == hit.chunkId())) return candidate;
-                    return result.degraded() ? candidates.getFirst() : null;
-                } catch (org.springframework.web.client.RestClientException
-                        | IllegalStateException offline) {
-                    if (Thread.currentThread().isInterrupted()) throw offline;
-                    return candidates.getFirst();
-                }
+        private Map<String, Point> assignSources(List<Slot> chapter) {
+            var result = new HashMap<String, Point>();
+            var gaps = new ArrayList<RepairMatcher.Gap>();
+            var reserved = new HashSet<>(used);
+            for (var slot : chapter) {
+                var id = key(slot);
+                var previous = previousIds.get(id);
+                var original = points.get(previous);
+                if (canRewrite(failures.get(id))
+                        && allowed(slot.job(), original)
+                        && reserved.add(previous)) result.put(id, original);
+                else gaps.add(new RepairMatcher.Gap(id, previous));
             }
-            return candidates.getFirst();
+            if (!gaps.isEmpty()) {
+                var job = chapter.getFirst().job();
+                var candidates =
+                        points.values().stream()
+                                .filter(
+                                        p ->
+                                                allowed(job, p)
+                                                        && !reserved.contains(p.id())
+                                                        && p.text().length() <= 300
+                                                        && StudyPack.question(p, 1) != null)
+                                .toList();
+                result.putAll(RepairMatcher.match(gaps, candidates, covered));
+            }
+            return result;
         }
 
-        private Question rewrite(Slot slot, Point p, Verdict cause) {
+        private Question rewrite(Slot slot, Point source, Verdict cause) {
             int ordinal = slot.job().offset() + slot.index() + 1;
-            var local = StudyPack.question(p, ordinal);
-            if (!agent.remote()) return local;
-            // For an explicit definition, constrain the repair to the verified term, never the
-            // conclusion.
-            String[] definition = p.text().split("是指|指的是", 2);
-            if (definition.length == 2 && definition[0].strip().matches("[^，。！？,!?]{2,36}")) {
-                String stem = "根据资料，“" + definition[0].strip() + "”具体指什么？";
-                var answer =
-                        agent.run(
-                                task,
-                                "REPAIR",
-                                """
-                        使用给定 stem 提问，原样保留 stem 和 evidenceId。仅根据 source 写出简洁、完整的参考答案。
-                        保留条件和可能性，不得引入新信息或重复题干。
-                        返回 {"id":"Q1","type":"SHORT","stem":"给定题干","options":[],"answer":-1,
-                        "explanation":"参考答案","evidenceId":"给定引用编号"}。
-                        """,
-                                Map.of("stem", stem, "source", p.text(), "evidenceId", p.id()),
-                                Question.class,
-                                () -> local);
-                if (Critic.structure(answer) != PASS || !"SHORT".equals(answer.type())) return null;
-                return new Question(
-                        "Q" + ordinal,
-                        "SHORT",
-                        stem,
-                        List.of(),
-                        -1,
-                        answer.explanation(),
-                        answer.evidenceId());
-            }
-            return agent.run(
-                    task,
-                    "REPAIR",
-                    """
-                    上一题因 defect 未通过。仅根据 source 改写为一道简答题，题干只询问原文直接描述的行为或边界，不追问原因，不能直接给出答案。参考答案保留关键限定词，保留给定 evidenceId。
-                    返回 {"id":"Q1","type":"SHORT","stem":"题干","options":[],"answer":-1,
+            if (!agent.remote()) return StudyPack.question(source, ordinal);
+            var def = FactRules.definition(source.text());
+            String stem = def != null && def.explicit() ? "根据资料，“" + def.term() + "”具体指什么？" : "";
+            var answer =
+                    agent.run(
+                            task,
+                            "REPAIR",
+                            """
+                    根据 source 改写未通过的题目，保留 evidenceId、条件和限定词。只出一道简答题。
+                    若 stem 非空则原样使用，否则只问原文直接说明的内容，题干以问号结尾，不泄露答案。
+                    只输出 {"id":"Q1","type":"SHORT","stem":"题干","options":[],"answer":-1,
                     "explanation":"原文支持的参考答案","evidenceId":"E1"}。
-                    仅允许 SHORT，options 为 []，answer 为整数 -1。
-                    题干必须是一个以问号结尾的简短问题，严禁把原句作为题干。
                     """,
-                    Map.of(
-                            "evidenceId",
-                            p.id(),
-                            "source",
-                            p.text(),
-                            "defect",
-                            cause.name(),
-                            "focus",
-                            plan.chapters().get(slot.job().chapter()).focus()),
-                    Question.class,
-                    () -> local);
+                            Map.of(
+                                    "stem",
+                                    stem,
+                                    "source",
+                                    source.text(),
+                                    "evidenceId",
+                                    source.id(),
+                                    "defect",
+                                    cause.name()),
+                            Question.class,
+                            () -> StudyPack.question(source, ordinal));
+            if (Critic.structure(answer) != PASS || !"SHORT".equals(answer.type())) return null;
+            return new Question(
+                    "Q" + ordinal,
+                    "SHORT",
+                    stem.isEmpty() ? answer.stem() : stem,
+                    List.of(),
+                    -1,
+                    answer.explanation(),
+                    answer.evidenceId());
         }
     }
 

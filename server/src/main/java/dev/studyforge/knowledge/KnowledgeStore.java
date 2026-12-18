@@ -109,10 +109,6 @@ public class KnowledgeStore {
                     concepts.computeIfAbsent(
                             norm,
                             key -> {
-                                var aliases =
-                                        name.equals("消息重试策略")
-                                                ? List.of("重投", "重试", "再投", "重发")
-                                                : List.of(name);
                                 db.update(
                                         """
                     INSERT INTO knowledge_concept(project_id,name,normalized_name,scope_key,aliases_json)
@@ -121,7 +117,7 @@ public class KnowledgeStore {
                                         project,
                                         name,
                                         norm,
-                                        encode(aliases));
+                                        encode(List.of(name)));
                                 return db.queryForObject(
                                         "SELECT id FROM knowledge_concept WHERE project_id=? AND normalized_name=?",
                                         Long.class,

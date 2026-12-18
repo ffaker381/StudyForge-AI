@@ -97,38 +97,26 @@ class EvidenceSelector {
     }
 
     Rank lookup(Claim task, Plan.Chapter chapter, String goal) {
-        var scores = new LinkedHashMap<Long, Double>();
-        boolean degraded = false;
-        for (var query : GoalReview.queries(chapter, goal)) {
-            if (Thread.currentThread().isInterrupted())
-                throw new IllegalStateException("Interrupted retrieval");
-            try {
-                var result = retrieval.search(task.owner(), task.project(), query, null);
-                degraded |= result.degraded();
-                var ids =
-                        result.hits().stream()
-                                .map(Retrieval.Hit::chunkId)
-                                .distinct()
-                                .limit(32)
-                                .toList();
-                for (int i = 0; i < ids.size(); i++)
-                    scores.merge(ids.get(i), 1.0 / (61 + i), Double::sum);
-            } catch (RestClientException | IllegalStateException offline) {
-                if (Thread.currentThread().isInterrupted()) throw offline;
-                degraded = true;
-            }
+        if (Thread.currentThread().isInterrupted())
+            throw new IllegalStateException("Interrupted retrieval");
+        Rank rank;
+        try {
+            // Retrieval already fuses keyword and vector ranks.
+            var result = retrieval.search(task.owner(), task.project(), query(chapter, goal), null);
+            rank =
+                    new Rank(
+                            result.hits().stream()
+                                    .map(Retrieval.Hit::chunkId)
+                                    .distinct()
+                                    .limit(32)
+                                    .toList(),
+                            result.degraded());
+        } catch (RestClientException | IllegalStateException offline) {
+            if (Thread.currentThread().isInterrupted()) throw offline;
+            rank = new Rank(List.of(), true);
         }
-        metrics.decision(
-                degraded
-                        ? dev.studyforge.ops.ForgeMetrics.Decision.RETRIEVAL_DEGRADED
-                        : dev.studyforge.ops.ForgeMetrics.Decision.RETRIEVAL_OK);
-        return new Rank(
-                scores.entrySet().stream()
-                        .sorted(Map.Entry.<Long, Double>comparingByValue().reversed())
-                        .limit(32)
-                        .map(Map.Entry::getKey)
-                        .toList(),
-                degraded);
+        metrics.retrieval(rank.degraded());
+        return rank;
     }
 
     private static int rankOf(Point point, Map<Long, Integer> position) {
