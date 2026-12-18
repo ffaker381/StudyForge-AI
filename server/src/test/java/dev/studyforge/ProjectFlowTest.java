@@ -293,7 +293,7 @@ class ProjectFlowTest {
         a.request("DELETE", path + "/documents/" + doc.at("/source/id").asLong(), null, 204);
         a.upload(path, notes, 200);
         a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
+        a.awaitStage(path, "PARTIAL_SUCCESS");
     }
 
     @Test
@@ -335,12 +335,9 @@ class ProjectFlowTest {
         assertThat(a.upload(path, notes, 200)).isEqualTo(doc);
 
         a.request("POST", path + "/analyze", null, 202);
-        var outline = a.awaitStage(path, "WAIT_CONFIRM");
-        assertThat(outline.path("status").asText()).isEqualTo("WAIT_CONFIRM");
         a.request("DELETE", path + "/documents/" + doc.at("/source/id").asLong(), null, 409);
         b.request("POST", path + "/confirm", null, 404);
-        a.request("POST", path + "/confirm", null, 202);
-        a.request("POST", path + "/confirm", null, 202);
+        a.request("POST", path + "/analyze", null, 202);
         var terminal = a.awaitStage(path, "PARTIAL_SUCCESS");
         assertThat(terminal.get("completed").asInt()).isEqualTo(10);
         assertThat(terminal.get("tasks")).hasSize(10);
@@ -348,7 +345,7 @@ class ProjectFlowTest {
                 .isEqualTo(terminal.get("tasks"));
         var done = a.request("GET", path + "/outline", null, 200);
         assertThat(done.path("status").asText()).isEqualTo("PARTIAL_SUCCESS");
-        assertThat(a.request("POST", path + "/confirm", null, 202).get("tasks"))
+        assertThat(a.request("POST", path + "/analyze", null, 202).get("tasks"))
                 .isEqualTo(terminal.get("tasks"));
         assertThat(a.request("GET", path + "/artifacts", null, 200).at("/pack/questions").size())
                 .isEqualTo(2);
@@ -382,7 +379,7 @@ class ProjectFlowTest {
             a.upload(path, java.nio.file.Files.readString(file), 200);
         }
         a.request("POST", path + "/analyze", null, 202);
-        assertThat(a.awaitStage(path, "WAIT_CONFIRM").get("completed").asInt()).isEqualTo(5);
+        var finalState = a.awaitStage(path, "PARTIAL_SUCCESS");
         a.upload(path, "cannot add", 409);
         var outline = a.request("GET", path + "/outline", null, 200);
         assertThat(outline.get("documents")).hasSize(3);
@@ -401,8 +398,6 @@ class ProjectFlowTest {
         var anchored =
                 a.request("GET", url + "&conceptId=" + claims.get(0).get("conceptId"), null, 200);
         assertThat(anchored.at("/hits/0/bound").asBoolean()).isTrue();
-        a.request("POST", path + "/confirm", null, 202);
-        var finalState = a.awaitStage(path, "PARTIAL_SUCCESS");
         assertThat(finalState.path("completed").asInt()).isEqualTo(12);
         var pack = a.request("GET", path + "/artifacts", null, 200);
         assertThat(pack.at("/pack/points").toString())
@@ -503,12 +498,10 @@ class ProjectFlowTest {
         proxy.offline = true;
         try {
             a.request("POST", path + "/analyze", null, 202);
-            a.awaitStage(path, "WAIT_CONFIRM");
+            a.awaitStage(path, "PARTIAL_SUCCESS");
             var fallback = a.request("GET", url, null, 200);
             assertThat(fallback.get("degraded").asBoolean()).isTrue();
             assertThat(fallback.get("hits").toString()).contains("停止重试");
-            a.request("POST", path + "/confirm", null, 202);
-            a.awaitStage(path, "PARTIAL_SUCCESS");
             var pack = a.request("GET", path + "/artifacts", null, 200);
             assertThat(pack.get("report").asText()).contains("检索降级");
             assertThat(pack.at("/pack/points/0/sources")).hasSize(2);
@@ -539,61 +532,22 @@ class ProjectFlowTest {
     }
 
     @Test
-    void editedPlanIsVersionedFrozenAndExecutedExactlyOnce() throws Exception {
-        Browser a = new Browser(), b = new Browser();
+    void automaticPlanExecutesOnceWithoutEditing() throws Exception {
+        Browser a = new Browser();
         a.registerAndLogin();
-        b.registerAndLogin();
         long id = a.request("POST", "/projects", DRAFT, 201).get("id").asLong();
         String path = "/projects/" + id;
         a.upload(path, "缓存是指用于加速访问的数据副本。\n\n队列是指按顺序保存消息的容器。", 200);
         a.request("POST", path + "/analyze", null, 202);
-        var pending = a.awaitStage(path, "WAIT_CONFIRM");
-        assertThat(pending.get("tasks").toString()).doesNotContain("GENERATE");
-        assertThat(
-                        db.queryForObject(
-                                "SELECT COUNT(*) FROM artifact WHERE project_id=?",
-                                Integer.class,
-                                id))
-                .isZero();
-        var outline = a.request("GET", path + "/outline", null, 200);
-        assertThat(outline.at("/plan/revision").asInt()).isZero();
-        assertThat(outline.at("/usage/calls").asInt()).isEqualTo(1);
-        long first = outline.at("/claims/0/conceptId").asLong();
-        long second = outline.at("/claims/1/conceptId").asLong();
-        String edited =
-                """
-            {"revision":0,"chapters":[
-            {"title":"消息传递","focus":"顺序","conceptIds":[%d],"words":700,"questions":6},
-            {"title":"缓存基础","focus":"加速访问","conceptIds":[%d],"words":300,"questions":1}]}
-            """
-                        .formatted(second, first);
-        b.request("PUT", path + "/outline", edited, 404);
-        a.request("PUT", path + "/outline", edited.replace("[" + first + "]", "[]"), 422);
-        a.request("PUT", path + "/outline", edited.replace("[" + first + "]", "[9999999999]"), 422);
-        a.request(
-                "PUT",
-                path + "/outline",
-                edited.replace("[" + first + "]", "[" + second + "]"),
-                422);
-        a.request("PUT", path + "/outline", edited.replace(":6}", ":100}"), 422);
-        var saved = a.request("PUT", path + "/outline", edited, 200);
-        assertThat(saved.get("revision").asInt()).isEqualTo(1);
-        assertThat(saved.at("/chapters/0/focus").asText()).isEqualTo("顺序");
-        a.request("PUT", path + "/outline", edited, 409);
-        a.request("POST", path + "/confirm", null, 409);
-        String confirm = "{\"revision\":1}";
-        a.request("POST", path + "/confirm", confirm, 202);
-        a.request("POST", path + "/confirm", confirm, 202);
-        a.request("PUT", path + "/outline", saved.toString(), 409);
+        a.request("POST", path + "/analyze", null, 202);
+        a.request("PUT", path + "/outline", "{}", 405);
         var done = a.awaitStage(path, "PARTIAL_SUCCESS");
         assertThat(done.get("version").asInt()).isEqualTo(1);
         assertThat(done.get("completed").asInt()).isEqualTo(done.get("total").asInt());
-        assertThat(done.get("tasks").toString())
-                .contains("CHAPTER:1", "CHAPTER:2", "QUIZ:1:1", "QUIZ:1:2", "QUIZ:2:1");
+        assertThat(done.get("tasks").toString()).contains("CHAPTER:1", "QUIZ:1:1", "QUIZ:1:4");
         var pack = a.request("GET", path + "/artifacts", null, 200).get("pack");
-        assertThat(pack.at("/sections/0/title").asText()).isEqualTo("消息传递");
-        assertThat(pack.at("/sections/1/paragraphs/0/text").asText()).contains("缓存");
-        assertThat(pack.get("requested").asInt()).isEqualTo(7);
+        assertThat(pack.at("/sections/0/paragraphs").toString()).contains("缓存");
+        assertThat(pack.get("requested").asInt()).isEqualTo(20);
         assertThat(pack.get("questions")).hasSize(2);
         assertThat(
                         db.queryForList(
@@ -616,20 +570,39 @@ class ProjectFlowTest {
     }
 
     @Test
+    void singleOutputNeedsNoConfirmation() throws Exception {
+        var a = new Browser();
+        a.registerAndLogin();
+        for (var field : java.util.List.of("handbook", "quiz")) {
+            String draft =
+                    DRAFT.replace("\"" + field + "\":true", "\"" + field + "\":false")
+                            .replace(":20}", ":1}");
+            String path =
+                    "/projects/" + a.request("POST", "/projects", draft, 201).get("id").asLong();
+            a.upload(path, "成功后立即停止重试。", 200);
+            a.request("POST", path + "/analyze", null, 202);
+            var done = a.awaitStage(path, "COMPLETED");
+            assertThat(done.get("tasks").toString())
+                    .doesNotContain(field.equals("quiz") ? "QUIZ:" : "CHAPTER:");
+            var pack = a.request("GET", path + "/artifacts", null, 200).get("pack");
+            assertThat(pack.get("handbook").asBoolean()).isEqualTo(field.equals("quiz"));
+            assertThat(pack.get("questions").size()).isEqualTo(field.equals("quiz") ? 0 : 1);
+        }
+    }
+
+    @Test
     void projectBudgetStopsFurtherGeneration() throws Exception {
         var a = new Browser();
         a.registerAndLogin();
         long id = a.request("POST", "/projects", DRAFT, 201).get("id").asLong();
         String path = "/projects/" + id;
         a.upload(path, "投递成功后立即停止重试。", 200);
-        a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
         var usage =
                 (com.fasterxml.jackson.databind.node.ObjectNode)
                         a.request("GET", path + "/outline", null, 200).get("usage");
         usage.put("tokens", usage.get("maxTokens").asLong());
         db.update("UPDATE project SET usage_json=? WHERE id=?", usage.toString(), id);
-        a.request("POST", path + "/confirm", null, 202);
+        a.request("POST", path + "/analyze", null, 202);
         var failed = a.awaitStage(path, "FAILED");
         assertThat(failed.get("tasks").toString()).contains("BUDGET_EXCEEDED");
         assertThat(
@@ -651,15 +624,13 @@ class ProjectFlowTest {
         long id = a.request("POST", "/projects", options, 201).get("id").asLong();
         String path = "/projects/" + id;
         a.upload(path, "消费失败后允许自动重试 3 次。", 200);
-        a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
         org.mockito.Mockito.doReturn(dev.studyforge.generation.Critic.Verdict.MULTIPLE_ANSWERS)
                 .when(critic)
                 .grade(
                         org.mockito.Mockito.argThat(t -> t != null && t.project() == id),
                         org.mockito.Mockito.any(),
                         org.mockito.Mockito.any());
-        a.request("POST", path + "/confirm", null, 202);
+        a.request("POST", path + "/analyze", null, 202);
         assertThat(a.awaitStage(path, "FAILED").path("tasks").toString())
                 .contains("NO_DELIVERABLE");
         var report = a.request("GET", path + "/report", null, 200);
@@ -712,8 +683,6 @@ class ProjectFlowTest {
                         .asLong();
         String path = "/projects/" + id;
         a.upload(path, "缓存是指用于加速访问的数据副本。\\n\\n队列是指按顺序保存消息的容器。\\n\\n日志默认保留 5 天。", 200);
-        a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
         var failed = new java.util.concurrent.atomic.AtomicLong();
         org.mockito.Mockito.doAnswer(
                         call -> {
@@ -728,7 +697,7 @@ class ProjectFlowTest {
                         org.mockito.Mockito.any(),
                         org.mockito.Mockito.anyString(),
                         org.mockito.Mockito.any());
-        a.request("POST", path + "/confirm", null, 202);
+        a.request("POST", path + "/analyze", null, 202);
         String trace = a.trace;
         a.awaitStage(path, "COMPLETED");
         String context =
@@ -784,8 +753,6 @@ class ProjectFlowTest {
                         .asLong();
         String path = "/projects/" + id;
         a.upload(path, "缓存是指用于加速访问的数据副本。\n\n队列是指按顺序保存消息的容器。\n\n日志默认保留 5 天。", 200);
-        a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
         var entered = new java.util.concurrent.CountDownLatch(1);
         var interrupted = new java.util.concurrent.CountDownLatch(1);
         var first = new java.util.concurrent.atomic.AtomicBoolean(true);
@@ -809,7 +776,7 @@ class ProjectFlowTest {
                         org.mockito.Mockito.any(),
                         org.mockito.Mockito.anyString(),
                         org.mockito.Mockito.any());
-        a.request("POST", path + "/confirm", null, 202);
+        a.request("POST", path + "/analyze", null, 202);
         String original = a.trace;
         assertThat(entered.await(20, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
         db.update(
@@ -852,8 +819,6 @@ class ProjectFlowTest {
                         .asLong();
         String path = "/projects/" + id;
         a.upload(path, "缓存是指用于加速访问的数据副本。\n\n队列是指按顺序保存消息的容器。\n\n日志默认保留 5 天。", 200);
-        a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
         org.mockito.Mockito.doAnswer(
                         call -> {
                             dev.studyforge.generation.AgentExecutor.Part part =
@@ -893,13 +858,14 @@ class ProjectFlowTest {
                         org.mockito.Mockito.any(),
                         org.mockito.Mockito.anyString(),
                         org.mockito.Mockito.any());
-        a.request("POST", path + "/confirm", null, 202);
+        a.request("POST", path + "/analyze", null, 202);
         a.awaitStage(path, "COMPLETED");
         var report = a.request("GET", path + "/report", null, 200);
         assertThat(report.path("repaired").asInt()).isEqualTo(2);
         assertThat(report.at("/quiz/covered").asInt()).isEqualTo(3);
         assertThat(report.path("markdown").asText())
-                .contains("引用不在已核验证据内", "独立作答不一致", "局部重规划", "学习目标核对", "对照版本差异");
+                .contains("引用不在已核验证据内", "独立作答不一致", "修复通过 2 项", "学习目标核对", "对照版本差异")
+                .doesNotContain("局部重规划");
         var result = a.request("GET", path + "/artifacts", null, 200);
         assertThat(result.toString()).doesNotContain("E999");
         assertThat(result.at("/pack/questions")).hasSize(3);
@@ -930,7 +896,7 @@ class ProjectFlowTest {
     }
 
     @Test
-    void regenerationFencesStaleRequestsAndReusesOtherParts() throws Exception {
+    void publishedMultiChapterPackIsImmutable() throws Exception {
         var a = new Browser();
         var b = new Browser();
         a.registerAndLogin();
@@ -947,46 +913,21 @@ class ProjectFlowTest {
                             java.nio.file.Path.of("../evaluation/outline", name)),
                     200);
         a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
-        a.request("POST", path + "/confirm", null, 202);
         a.awaitStage(path, "PARTIAL_SUCCESS");
         var old = a.request("GET", path + "/outline", null, 200);
-        int calls = old.at("/usage/calls").asInt();
-        String request = "{\"version\":1,\"target\":\"QUIZ:2:1\"}";
         b.request("GET", path + "/report", null, 404);
-        b.request("POST", path + "/regenerate", request, 404);
-        a.request("POST", path + "/regenerate", request.replace("2:1", "2:8"), 400);
-        a.request("POST", path + "/regenerate", request, 202);
-        a.request("POST", path + "/regenerate", request, 409);
-        a.request("GET", path + "/exports/" + old.get("exportId").asLong(), null, 404);
-        var next = a.awaitStage(path, "PARTIAL_SUCCESS");
-        assertThat(next.get("version").asInt()).isEqualTo(2);
+        a.request("POST", path + "/regenerate", "{}", 404);
+        var next = a.request("POST", path + "/analyze", null, 202);
+        assertThat(next.get("version").asInt()).isEqualTo(1);
+        assertThat(next.get("tasks").toString()).contains("CHAPTER:1", "CHAPTER:2", "QUIZ:2:1");
         var card = a.request("GET", "/projects", null, 200).at("/items/0");
         assertThat(card.path("delivered").asInt()).isEqualTo(9);
         assertThat(card.path("requested").asInt()).isEqualTo(10);
         assertThat(b.request("GET", "/projects", null, 200).path("items")).isEmpty();
-        assertThat(next.get("tasks").toString()).contains("QUIZ:2:1").doesNotContain("CHAPTER:1");
         var outline = a.request("GET", path + "/outline", null, 200);
-        assertThat(outline.at("/usage/calls").asInt()).isEqualTo(calls + 1);
-        assertThat(outline.get("exportId")).isNotEqualTo(old.get("exportId"));
-        a.request("POST", path + "/regenerate", "{\"version\":2,\"target\":\"CHAPTER:1\"}", 202);
-        a.awaitStage(path, "PARTIAL_SUCCESS");
+        assertThat(outline.get("exportId")).isEqualTo(old.get("exportId"));
         assertThat(a.request("GET", path + "/report", null, 200).get("version").asInt())
-                .isEqualTo(3);
-        assertThat(
-                        db.queryForObject(
-                                "SELECT COUNT(*) FROM export_file WHERE project_id=?",
-                                Integer.class,
-                                id))
-                .isEqualTo(3);
-        assertThat(
-                        db.queryForObject(
-                                """
-            SELECT COUNT(*) FROM artifact WHERE project_id=? AND plan_version=3 AND kind='QUESTION' AND status='ACCEPTED'
-            """,
-                                Integer.class,
-                                id))
-                .isEqualTo(9);
+                .isEqualTo(1);
     }
 
     @Autowired dev.studyforge.retrieval.Retrieval retrieval;
@@ -1007,7 +948,7 @@ class ProjectFlowTest {
                             java.nio.file.Path.of("../evaluation/retrieval/a", file)),
                     200);
         a.request("POST", path + "/analyze", null, 202);
-        a.awaitStage(path, "WAIT_CONFIRM");
+        a.awaitStage(path, "PARTIAL_SUCCESS");
         org.awaitility.Awaitility.await()
                 .atMost(java.time.Duration.ofSeconds(45))
                 .until(
@@ -1033,6 +974,8 @@ class ProjectFlowTest {
     void invalidInputIsNotSaved() throws Exception {
         Browser a = new Browser();
         a.registerAndLogin();
+        assertThat(a.request("GET", "/projects/settings", null, 200).path("limit").asInt())
+                .isPositive();
         a.request("POST", "/projects", DRAFT.replace("true", "false"), 400);
         a.request("POST", "/projects", DRAFT.replace(":20}", ":101}"), 400);
         a.request("GET", "/projects?page=0", null, 400);

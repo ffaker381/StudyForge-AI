@@ -103,7 +103,9 @@ public final class Knowledge {
             concept = defined.group(1);
             key = concept + "是" + defined.group(2);
         }
-        var permission = FactRules.permission(normalized);
+        // Compare permissions using the same definition form as the other claims.
+        // "是指" and "指的是" must not become different permission subjects.
+        var permission = FactRules.permission(key);
         if (permission != null) {
             if (!hasDefinition) concept = permission.subject();
             facet = permission.facet();

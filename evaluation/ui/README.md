@@ -1,4 +1,10 @@
-# M8 · 从资料到离线练习
+# 一次生成学习包
+
+[选择资料](images/pack-start.png) · [手册与交付说明](images/pack-result.png) · [运行当前浏览器验收](../../docs/testing.md#浏览器验收)
+
+当前版本自动规划、生成和审核。旧版手工编辑、确认、局部重生成的界面与实验仅供回看。复现这些操作请使用历史版本 f7198ad。
+
+## M8 历史记录
 
 [Java 并发学习包](../sample/StudyForge-M8.zip) · [题库打印稿](../sample/StudyForge-M8-quiz.pdf) · [证据不足时的部分交付](../sample/StudyForge-M8-partial.zip)
 

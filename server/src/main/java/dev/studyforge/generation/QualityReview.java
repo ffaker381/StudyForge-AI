@@ -27,7 +27,6 @@ import org.springframework.stereotype.Service;
 public class QualityReview {
     private final ReviewCheckpoints checkpoints;
     private final ForgeMetrics metrics;
-    private final ChapterReplanner replanner;
     private final Critic critic;
     private final AgentClient agent;
     private final KnowledgeStore knowledge;
@@ -87,7 +86,7 @@ public class QualityReview {
         final QuestionSet unique = new QuestionSet(vectors::questionVector);
         final Map<String, String> previousIds = new HashMap<>();
         final Map<String, Verdict> failures = new HashMap<>();
-        final List<String> adjustments = new ArrayList<>();
+        final Map<String, Question> outcomes = new HashMap<>();
         int conflicts;
         boolean exhausted;
 
@@ -123,6 +122,23 @@ public class QualityReview {
         }
 
         Result run(String goal) {
+            reviewOriginals();
+            for (int round = 1; round <= MAX_ROUNDS && !exhausted; round++) {
+                var pending =
+                        slots.stream()
+                                .filter(
+                                        s ->
+                                                !s.reused()
+                                                        && !outcomes.containsKey(key(s))
+                                                        && failures.get(key(s)) != BUDGET)
+                                .toList();
+                if (pending.isEmpty()) break;
+                repair(pending, round);
+            }
+            return finish(goal);
+        }
+
+        private void reviewOriginals() {
             for (var job : plan.jobs()) {
                 var part = Objects.requireNonNull(input.get(job.key()));
                 if (job.book()) chapter(job, part);
@@ -134,43 +150,45 @@ public class QualityReview {
                             .reversed()
                             .thenComparingInt(
                                     s -> s.source() == null ? 0 : -s.source().sources().size()));
-            var outcomes = new HashMap<String, Question>();
-            for (var slot : slots) check(slot, 0, slot.original(), slot.source(), outcomes);
-            for (int round = 1; round <= MAX_ROUNDS; round++) {
-                var changes = adjust(outcomes, round);
-                var reserved = new HashSet<String>();
-                changes.values().forEach(p -> reserved.add(p.id()));
-                for (var slot : slots) {
-                    if (slot.reused() || outcomes.containsKey(key(slot)) || exhausted) continue;
-                    var cause = failures.get(key(slot));
-                    if (cause == BUDGET) continue;
-                    var candidate = changes.get(key(slot));
-                    if (candidate == null
-                            || used.contains(candidate.id())
-                            || !allowed(slot.job(), candidate))
-                        candidate = replacement(slot, cause, round, reserved);
-                    var chosen = candidate;
-                    if (candidate == null) continue;
-                    try {
-                        var q =
-                                saved.compute(
-                                        key(slot),
-                                        round,
-                                        "REPAIR",
-                                        List.of(slot, candidate, cause),
-                                        Question.class,
-                                        () -> rewrite(slot, chosen, cause));
-                        check(slot, round, q, candidate, outcomes);
-                    } catch (CallBudget.Exhausted ex) {
-                        exhausted = true;
-                        log(slot, round, BUDGET, null, candidate);
-                    } catch (AgentClient.ModelFailure failure) {
-                        throw failure;
-                    } catch (IllegalStateException invalid) {
-                        log(slot, round, UNVERIFIED, null, candidate);
-                    }
-                }
+            for (var slot : slots) check(slot, 0, slot.original(), slot.source());
+        }
+
+        private void repair(List<Slot> pending, int round) {
+            var changes = assignSources(pending, round);
+            var reserved = new HashSet<String>();
+            changes.values().forEach(p -> reserved.add(p.id()));
+            for (var slot : pending) {
+                if (exhausted) break;
+                var cause = failures.get(key(slot));
+                var source = changes.get(key(slot));
+                if (source == null || used.contains(source.id()))
+                    source = replacement(slot, cause, round, reserved);
+                if (source != null) repairOne(slot, round, cause, source);
             }
+        }
+
+        private void repairOne(Slot slot, int round, Verdict cause, Point source) {
+            try {
+                var q =
+                        saved.compute(
+                                key(slot),
+                                round,
+                                "REPAIR",
+                                List.of(slot, source, cause),
+                                Question.class,
+                                () -> rewrite(slot, source, cause));
+                check(slot, round, q, source);
+            } catch (CallBudget.Exhausted ex) {
+                exhausted = true;
+                log(slot, round, BUDGET, null, source);
+            } catch (AgentClient.ModelFailure failure) {
+                throw failure;
+            } catch (IllegalStateException invalid) {
+                log(slot, round, UNVERIFIED, null, source);
+            }
+        }
+
+        private Result finish(String goal) {
             for (var job : plan.jobs())
                 if (!job.book()) {
                     var questions = new ArrayList<Question>();
@@ -206,14 +224,7 @@ public class QualityReview {
                                             : Decision.GOAL_MATCHED));
             var report =
                     new ReviewReport(
-                            task.version(),
-                            plan,
-                            accepted,
-                            trials,
-                            names,
-                            conflicts,
-                            adjustments,
-                            goals);
+                            task.version(), plan, accepted, trials, names, conflicts, goals);
             return new Result(accepted, trials, report.summary(), agent.modelName());
         }
 
@@ -354,8 +365,7 @@ public class QualityReview {
             return s.job().key() + ":" + (s.index() + 1);
         }
 
-        private void check(
-                Slot slot, int round, Question q, Point source, Map<String, Question> results) {
+        private void check(Slot slot, int round, Question q, Point source) {
             var result = Critic.structure(q);
             if (result == PASS && (source == null || !source.id().equals(q.evidenceId())))
                 result = INVALID_CITATION;
@@ -370,7 +380,7 @@ public class QualityReview {
                                 () -> assess(() -> critic.grade(task, q, source)));
             if (result == PASS && !unique.add(q, source)) result = DUPLICATE;
             if (result == PASS) {
-                results.put(key(slot), q);
+                outcomes.put(key(slot), q);
                 used.add(source.id());
                 covered.add(source.conceptId());
             }
@@ -393,66 +403,29 @@ public class QualityReview {
             trials.add(new Trial(s.job().key(), key(s), round, result, action, q, source));
         }
 
-        private Map<String, Point> adjust(Map<String, Question> outcomes, int round) {
+        private Map<String, Point> assignSources(List<Slot> pending, int round) {
             var changes = new HashMap<String, Point>();
-            if (exhausted) return changes;
             var byChapter = new LinkedHashMap<Integer, List<Slot>>();
-            for (var slot : slots) {
-                if (slot.reused() || outcomes.containsKey(key(slot))) continue;
+            for (var slot : pending) {
                 var reason = failures.get(key(slot));
-                if (reason == BUDGET
-                        || !(Set.of(MISSING, DUPLICATE, INVALID_CITATION, INSUFFICIENT_EVIDENCE)
-                                        .contains(reason)
-                                || round > 1)) continue;
+                if (round == 1
+                        && !Set.of(MISSING, DUPLICATE, INVALID_CITATION, INSUFFICIENT_EVIDENCE)
+                                .contains(reason)) continue;
                 byChapter.computeIfAbsent(slot.job().chapter(), i -> new ArrayList<>()).add(slot);
             }
-            for (var group : byChapter.entrySet()) {
-                var chapter = plan.chapters().get(group.getKey());
-                var gaps = new ArrayList<ChapterReplanner.Gap>();
+            for (var group : byChapter.values()) {
+                var gaps = new ArrayList<RepairMatcher.Gap>();
                 var options = new LinkedHashMap<String, Point>();
-                for (var slot : group.getValue().stream().limit(8).toList()) {
-                    var cause = failures.get(key(slot));
-                    var previous = previousIds.get(key(slot));
-                    gaps.add(new ChapterReplanner.Gap(key(slot), cause, previous));
-                    var suggested = replacement(slot, cause, round, Set.of());
+                for (var slot : group.stream().limit(8).toList()) {
+                    gaps.add(new RepairMatcher.Gap(key(slot), previousIds.get(key(slot))));
+                    var suggested = replacement(slot, failures.get(key(slot)), round, Set.of());
                     if (suggested != null) options.put(suggested.id(), suggested);
                 }
-                var job = group.getValue().getFirst().job();
-                for (var p : candidates(job)) {
+                for (var p : candidates(group.getFirst().job())) {
                     if (options.size() >= 12) break;
                     options.putIfAbsent(p.id(), p);
                 }
-                if (options.isEmpty()) continue;
-                var decision =
-                        replanner.plan(
-                                task,
-                                saved,
-                                group.getKey(),
-                                round,
-                                chapter,
-                                gaps,
-                                List.copyOf(options.values()),
-                                covered);
-                metrics.decision(
-                        switch (decision.mode()) {
-                            case "模型分配" -> Decision.REPLAN_MODEL;
-                            case "规则分配" -> Decision.REPLAN_LOCAL;
-                            default -> Decision.REPLAN_FALLBACK;
-                        });
-                for (var a : decision.assignments()) {
-                    var p = options.get(a.evidenceId());
-                    if (p != null) changes.put(a.slot(), p);
-                }
-                adjustments.add(
-                        "第"
-                                + (group.getKey() + 1)
-                                + "章第"
-                                + round
-                                + "轮 · "
-                                + decision.mode()
-                                + "，重新分配 "
-                                + decision.assignments().size()
-                                + " 个题位");
+                changes.putAll(RepairMatcher.match(gaps, options.values(), covered));
             }
             return changes;
         }
@@ -473,7 +446,7 @@ public class QualityReview {
             // A bad question can be rewritten from a sound reference. A bad reference must change.
             Point original = points.get(previousIds.get(key(slot)));
             boolean reusable =
-                    original != null
+                    allowed(slot.job(), original)
                             && !used.contains(original.id())
                             && !reserved.contains(original.id())
                             && Set.of(

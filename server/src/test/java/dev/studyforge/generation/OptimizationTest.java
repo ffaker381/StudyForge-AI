@@ -3,7 +3,7 @@ package dev.studyforge.generation;
 import static dev.studyforge.generation.Critic.Verdict.*;
 import static org.assertj.core.api.Assertions.*;
 
-import dev.studyforge.generation.ChapterReplanner.*;
+import dev.studyforge.generation.RepairMatcher.Gap;
 import dev.studyforge.generation.StudyPack.Point;
 import dev.studyforge.knowledge.KnowledgeStore.Evidence;
 import java.util.*;
@@ -21,35 +21,27 @@ class OptimizationTest {
 
     @Test
     void maximumMatchesExhaustiveSearch() {
-        var options =
-                List.of(
-                        new Option("a", 1, "", false),
-                        new Option("b", 2, "", true),
-                        new Option("c", 3, "", true));
+        var options = List.of(point(1, "A"), point(2, "B"), point(3, "C"));
         for (int code = 0; code < 256; code++) {
             var gaps = new ArrayList<Gap>();
             for (int n = 0; n < 4; n++)
-                gaps.add(
-                        new Gap(
-                                "Q" + n,
-                                DUPLICATE,
-                                "abcd"
-                                        .substring(
-                                                (code >> (2 * n)) & 3,
-                                                1 + ((code >> (2 * n)) & 3))));
-            var r = new Request("", "", gaps, options);
-            var assignments = ChapterReplanner.allocate(r);
+                gaps.add(new Gap("Q" + n, "E" + (1 + ((code >> (2 * n)) & 3))));
+            var assignments = RepairMatcher.match(gaps, options, Set.of(1L));
             assertThat(assignments).hasSize(best(gaps, options));
-            assertThat(ChapterReplanner.valid(r, assignments, new Proposal(assignments))).isTrue();
+            assertThat(assignments.values()).doesNotHaveDuplicates().isSubsetOf(options);
+            for (var gap : gaps) {
+                var match = assignments.get(gap.slot());
+                if (match != null) assertThat(match.id()).isNotEqualTo(gap.previous());
+            }
         }
     }
 
-    int best(List<Gap> gaps, List<Option> options) {
+    int best(List<Gap> gaps, List<Point> options) {
         if (gaps.isEmpty()) return 0;
         var rest = gaps.subList(1, gaps.size());
         int count = best(rest, options);
         for (var option : options)
-            if (!option.evidenceId().equals(gaps.getFirst().previous())) {
+            if (!option.id().equals(gaps.getFirst().previous())) {
                 var left = new ArrayList<>(options);
                 left.remove(option);
                 count = Math.max(count, 1 + best(rest, left));
@@ -59,19 +51,25 @@ class OptimizationTest {
 
     @Test
     void matching() {
-        var gaps =
-                List.of(
-                        new Gap("A", INVALID_CITATION, null),
-                        new Gap("B", INSUFFICIENT_EVIDENCE, "E2"));
-        var options = List.of(new Option("E1", 1, "", true), new Option("E2", 2, "", true));
+        var gaps = List.of(new Gap("A", null), new Gap("B", "E2"));
+        var options = List.of(point(1, "A"), point(2, "B"));
         for (var order : List.of(gaps, gaps.reversed())) {
-            var request = new Request("", "", order, options);
-            var actual = ChapterReplanner.allocate(request);
-            assertThat(actual)
-                    .containsExactlyInAnyOrder(
-                            new Assignment("A", "E2"), new Assignment("B", "E1"));
-            assertThat(ChapterReplanner.valid(request, actual, new Proposal(actual))).isTrue();
+            assertThat(RepairMatcher.match(order, options, Set.of()))
+                    .containsExactlyInAnyOrderEntriesOf(
+                            Map.of("A", options.getLast(), "B", options.getFirst()));
         }
+    }
+
+    @Test
+    void prefersUncoveredAndNeverReusesFailedEvidence() {
+        var options = List.of(point(1, "A"), point(2, "B"));
+        var gap = new Gap("A", null);
+        assertThat(RepairMatcher.match(List.of(gap), options, Set.of(1L)))
+                .containsEntry("A", options.getLast());
+        assertThat(
+                        RepairMatcher.match(
+                                List.of(new Gap("B", "E1")), List.of(options.getFirst()), Set.of()))
+                .isEmpty();
     }
 
     static Point point(long n, String file) {

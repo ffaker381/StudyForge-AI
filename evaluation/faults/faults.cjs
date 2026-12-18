@@ -142,7 +142,7 @@ async function run(name){
     const search=()=>client(base+'/search?q='+encodeURIComponent('线程池'))
     await outage('qdrant',async()=>{
       await post('/analyze')
-      await stage('WAIT_CONFIRM')
+      await stage('COMPLETED')
       const r=await search()
       assert(r.degraded && r.hits.length>0)
       record.sqlHits=r.hits.length
@@ -150,9 +150,14 @@ async function run(name){
     })
     await until(async()=>{const r=await search();return !r.degraded && r.hits.length>0})
     record.vectorRestored=true
+  }else if(mode==='race'){
+    mark()
+    const replies=await Promise.all(Array.from({length:12},()=>post('/analyze')))
+    record.starts=replies.length
+    assert.equal(new Set(replies.map(r=>r.projectId)).size,1)
   }else await post('/analyze')
-  const draft=await stage('WAIT_CONFIRM')
   if(mode==='redelivery'){
+    const draft=await stage('COMPLETED')
     const task=draft.tasks.find(t=>t.type==='PARSE')
     mark()
     const result=docker(['exec','sfm13-broker-1','sh','mqadmin','sendMessage','-n','namesrv:9876',
@@ -164,13 +169,6 @@ async function run(name){
     assert.equal(observed.attempt,1)
     record.attemptsAfter=observed.attempt
   }
-  const revision=(await client(base+'/outline')).plan.revision
-  if(mode==='race'){
-    mark()
-    const replies=await Promise.all(Array.from({length:12},()=>post('/confirm',{revision})))
-    record.confirmations=replies.length
-    assert.equal(new Set(replies.map(r=>r.version)).size,1)
-  }else await post('/confirm',{revision})
   if(mode==='reviewCrash'||mode==='objectCrash'){
     await until(()=>blocked)
     await stop(app)

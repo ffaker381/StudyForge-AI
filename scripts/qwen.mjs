@@ -15,7 +15,6 @@ const str={type:'string'},num={type:'integer'},arr=items=>({type:'array',items})
 const question=obj({id:str,type:{enum:['SHORT','BOOLEAN','SINGLE']},stem:str,options:arr(str),answer:num,explanation:str,evidenceId:str})
 const schemas={
   MERGE:obj({votes:arr(obj({id:num,relation:{enum:['EQUIVALENT','CONFLICT','SUPPLEMENT','DIFFERENT_SCOPE','UNRELATED','UNCERTAIN']}}))}),
-  REPLAN:obj({assignments:arr(obj({slot:str,evidenceId:str}))}),
   PLANNER:obj({chapters:arr(obj({title:str,focus:str,conceptIds:arr(num)}))}),
   CHAPTER:obj({paragraphs:arr(obj({text:str,evidenceId:str}))}),
   QUIZ:obj({questions:arr(question)}),REPAIR:question,

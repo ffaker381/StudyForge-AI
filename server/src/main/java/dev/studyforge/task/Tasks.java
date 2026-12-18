@@ -193,105 +193,61 @@ public class Tasks {
     }
 
     @Transactional
-    public void start(long owner, long projectId, Phase phase) {
-        start(owner, projectId, phase, 0);
-    }
-
-    @Transactional
-    public void start(long owner, long projectId, Phase phase, int revision) {
+    public void start(long owner, long projectId) {
         var p = project(projectId, owner, true);
-        if (phase == PARSE) {
-            if (!p.status.equals("DRAFT")) return;
-            var docs =
-                    db.queryForList(
-                            "SELECT id FROM document WHERE project_id=? ORDER BY id",
-                            Long.class,
-                            projectId);
-            if (docs.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请先上传资料");
-            recovery.begin(projectId);
-            state(projectId, 0, "ANALYZING", "PARSE");
-            for (long doc : docs)
-                db.update(
-                        """
+        if (!p.status.equals("DRAFT")) return;
+        var docs =
+                db.queryForList(
+                        "SELECT id FROM document WHERE project_id=? ORDER BY id",
+                        Long.class,
+                        projectId);
+        if (docs.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请先上传资料");
+        recovery.begin(projectId);
+        state(projectId, 0, "ANALYZING", "PARSE");
+        for (long doc : docs)
+            db.update(
+                    """
                     INSERT INTO sub_task(project_id,plan_version,task_type,target_key,next_run_at)
                     VALUES(?,0,'PARSE',?,?)
                     """,
-                        projectId,
-                        Long.toString(doc),
-                        now());
-        } else {
-            var plan =
-                    Plan.read(
-                            db.queryForObject(
-                                    "SELECT plan_json FROM project WHERE id=?",
-                                    String.class,
-                                    projectId));
-            if (plan != null && plan.revision() != revision) throw conflict();
-            if (p.version > 1) throw conflict();
-            if (p.version == 1) return;
-            if (!p.status.equals("WAIT_CONFIRM")) throw conflict();
-            recovery.begin(projectId);
-            if (plan == null) { // M3 drafts predate editable outlines.
-                enqueue(projectId, 1, GENERATE);
-                return;
-            }
-            var jobs = plan.jobs();
-            if (jobs.isEmpty()) throw conflict();
-            state(projectId, 1, GENERATE.projectState, GENERATE.name());
-            for (var job : jobs)
-                db.update(
-                        """
-                INSERT INTO sub_task(project_id,plan_version,task_type,target_key,next_run_at)
-                VALUES(?,1,'GENERATE',?,?)
-                """,
-                        projectId,
-                        job.key(),
-                        now());
-        }
+                    projectId,
+                    Long.toString(doc),
+                    now());
     }
 
-    /**
-     * Copy verified inputs, never a previous manifest or ZIP. Old tokens cannot commit to this
-     * version.
-     */
+    // Only projects created by the previous flow pause here. Never spend their budget at startup.
     @Transactional
-    public void regenerate(long owner, long projectId, int version, String target) {
+    public void resumeLegacy(long owner, long projectId) {
         var p = project(projectId, owner, true);
-        if (p.version != version || !Set.of("COMPLETED", "PARTIAL_SUCCESS").contains(p.status))
-            throw conflict();
+        if (p.version == 1) return;
+        if (p.version != 0 || !p.status.equals("WAIT_CONFIRM")) throw conflict();
+        recovery.begin(projectId);
+        generate(projectId);
+    }
+
+    private void generate(long projectId) {
         var plan =
                 Plan.read(
                         db.queryForObject(
                                 "SELECT plan_json FROM project WHERE id=?",
                                 String.class,
                                 projectId));
-        if (plan == null || plan.jobs().stream().noneMatch(j -> j.key().equals(target)))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择已确认大纲中的章节或题批");
-        recovery.begin(projectId);
-        int next = version + 1;
-        int copied =
-                db.update(
-                        """
-            INSERT INTO artifact(project_id,plan_version,kind,item_key,content_json,evidence_json,status)
-            SELECT project_id,?,kind,item_key,content_json,evidence_json,'REUSED'
-              FROM artifact WHERE project_id=? AND plan_version=? AND kind IN ('CHAPTER','QUIZ_BATCH')
-              AND item_key<>? AND status='ACCEPTED'
-            """,
-                        next,
-                        projectId,
-                        version,
-                        target);
-        if (copied != plan.jobs().size() - 1) throw conflict();
-        db.update(
-                """
-            INSERT INTO sub_task(project_id,plan_version,task_type,target_key,next_run_at)
-            VALUES(?,?,'GENERATE',?,?)
-            """,
-                projectId,
-                next,
-                target,
-                now());
-        state(projectId, next, GENERATE.projectState, GENERATE.name());
+        if (plan == null) { // M3 drafts predate editable outlines.
+            enqueue(projectId, 1, GENERATE);
+            return;
+        }
+        var jobs = plan.jobs();
+        if (jobs.isEmpty()) throw conflict();
+        state(projectId, 1, GENERATE.projectState, GENERATE.name());
+        for (var job : jobs)
+            db.update(
+                    """
+                INSERT INTO sub_task(project_id,plan_version,task_type,target_key,next_run_at)
+                VALUES(?,1,'GENERATE',?,?)
+                """,
+                    projectId,
+                    job.key(),
+                    now());
     }
 
     @Transactional
@@ -424,18 +380,18 @@ public class Tasks {
                 message.id);
     }
 
-    boolean renew(Claim c) {
+    @Transactional
+    public boolean renew(Claim c) {
+        // Lock project before sub_task, in the same order as completion and checkpoint writes.
+        if (!current(c)) return false;
         var time = now();
         return db.update(
                         """
             UPDATE sub_task SET lease_until=? WHERE id=? AND status='RUNNING' AND run_token=? AND lease_until>?
-            AND EXISTS (SELECT 1 FROM project WHERE id=? AND deleted_at IS NULL AND (deadline_at IS NULL OR deadline_at>?))
             """,
                         time.plusSeconds(lease),
                         c.id,
                         c.token,
-                        time,
-                        c.project,
                         time)
                 == 1;
     }
@@ -494,7 +450,7 @@ public class Tasks {
                 if (remaining == 0) enqueue(c.project, 0, MERGE);
             }
             case MERGE -> enqueue(c.project, 0, PLAN);
-            case PLAN -> state(c.project, 0, "WAIT_CONFIRM", "OUTLINE");
+            case PLAN -> generate(c.project);
             case GENERATE -> {
                 int remaining =
                         db.queryForObject(

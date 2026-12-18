@@ -2,11 +2,11 @@
 
 [![StudyForge CI](https://github.com/ffaker381/StudyForge-AI/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ffaker381/StudyForge-AI/actions/workflows/ci.yml)
 
-把散落在 PDF、Markdown 和 TXT 里的知识点整理成**带原文出处的复习手册和离线题库**。先核对资料中的分歧、调整大纲，再按章节生成。遇到有争议的答案，可以从题目直接回到原文。
+把散落在 PDF、Markdown 和 TXT 里的知识点整理成**带原文出处的复习手册和离线题库**。选择资料和题量后，系统自动合并重复知识、标记争议、分章生成并审核。遇到有争议的答案，可以从题目直接回到原文。
 
 [下载 Java 并发学习包](https://github.com/ffaker381/StudyForge-AI/raw/main/evaluation/sample/StudyForge-M8.zip) · [预览题库 PDF](evaluation/sample/StudyForge-M8-quiz.pdf) · [本地启动](#start) · [系统架构](docs/architecture.md) · [API](docs/api.md)
 
-![Java 并发面试复习示例，展示手册原文引用、题库和质量审核结果](evaluation/ui/images/after-result.png)
+![Java 并发面试复习示例，展示手册原文引用、题库和质量审核结果](evaluation/ui/images/pack-result.png)
 
 ## 先看一份成品
 
@@ -22,9 +22,9 @@
 
 ## 试试两份资料说法不同的情况
 
-1. 新建项目，学习目标填“区分星桥队列 v2 的重试次数与总投递次数”。上传[开发手册](evaluation/fixtures/01-manual.md)和[培训笔记](evaluation/fixtures/02-notes.txt)，查看同一条规则的两个出处。
-2. 另建项目，加入[历史记录](evaluation/fixtures/03-versions.md)，再上传前两份资料。查看旧版规则和当前版本的冲突陈述，核对哪些内容被排除。
-3. 调整章节、重点和题量，确认大纲后生成。点击引用核对原文，或单独重做某一章、某一批题。
+1. 点击“生成学习包”，选择[开发手册](evaluation/fixtures/01-manual.md)和[培训笔记](evaluation/fixtures/02-notes.txt)，可选填“区分星桥队列 v2 的重试次数与总投递次数”。
+2. 勾选手册、题库或两者，点击“开始生成”。所有文件上传完并启动任务后，可以关闭窗口，稍后从工作台查看结果。
+3. 再用相同资料加上[历史记录](evaluation/fixtures/03-versions.md)生成一份，展开“知识归并”，查看旧规则和冲突来源，核对哪些内容未被用于出题。
 
 更多操作见[使用指南](docs/guide.md)和[桌面与移动端截图](evaluation/ui/README.md)。
 
@@ -75,7 +75,7 @@ Java 21 与 Spring Boot 3 提供 API 和后台任务执行，Vue 3 与 TypeScrip
 | [资料与证据](server/src/main/java/dev/studyforge/knowledge/) | MinIO 存原件，MySQL 保存片段、知识陈述和出处。同一知识点允许保留多个来源。 |
 | [混合检索](server/src/main/java/dev/studyforge/retrieval/) | MySQL 全文检索与 Qdrant 向量召回通过 RRF 融合。向量服务中断时保留关键词检索，恢复后补齐索引。 |
 | [异步任务](server/src/main/java/dev/studyforge/task/) | MySQL 保存任务状态，RocketMQ 分发任务，Redis Lua 控制全局和用户投递速率。通过租约和执行令牌拒绝迟到的提交。 |
-| [生成与审核](server/src/main/java/dev/studyforge/generation/) | 按章节和题批并行生成，逐项校验引用和答案。审核中断后复用有效检查点，失败项可局部修复。 |
+| [生成与审核](server/src/main/java/dev/studyforge/generation/) | 按章节和题批并行生成，逐项校验引用和答案。补题时在本章内匹配原文，只改写未通过的题目。审核中断后复用有效检查点。 |
 
 ## 文档与验证
 

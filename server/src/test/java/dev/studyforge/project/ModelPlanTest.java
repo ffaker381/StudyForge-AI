@@ -66,7 +66,7 @@ class ModelPlanTest {
         var fixed = new Proposal(List.of(new Group("A", "", List.of(1, 2, 3, 4))));
         when(agent.run(eq(task), eq("PLANNER"), anyString(), any(), eq(Proposal.class), any()))
                 .thenReturn(invalid, fixed, invalid, invalid);
-        var service = new PlanService(null, null, agent, null, knowledge);
+        var service = new PlanService(null, null, agent, knowledge);
         assertThat(service.suggest(task, project).chapters().getFirst().conceptIds())
                 .isEqualTo(catalog);
         assertThatThrownBy(() -> service.suggest(task, project))

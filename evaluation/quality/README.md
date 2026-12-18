@@ -28,7 +28,7 @@
 
 ## M19～M20 题位分配与证据排序
 
-- [补位器](../../server/src/main/java/dev/studyforge/generation/ChapterReplanner.java)按上一轮实际使用的证据构图。A 可用 E1、E2，B 只能用 E1 时，两个输入顺序都得到 A 用 E2、B 用 E1。枚举四个题位、三个候选的 256 种前次引用组合，逐个与穷举最大数量比较。最优范围限于给定候选和当前轮，不能保证最终题目均通过。
+- [补位器](../../server/src/main/java/dev/studyforge/generation/RepairMatcher.java)按上一轮实际使用的证据构图。A 可用 E1、E2，B 只能用 E1 时，两个输入顺序都得到 A 用 E2、B 用 E1。枚举四个题位、三个候选的 256 种前次引用组合，逐个与穷举最大数量比较。最优范围限于给定候选和当前轮，不能保证最终题目均通过。
 - [审核流程](../../server/src/main/java/dev/studyforge/generation/QualityReview.java)保护已通过及本轮预留的原文。多答案等题目缺陷允许在没有替代项时继续沿用可靠原句。端到端回归覆盖连续两轮仍失败时记录三次审核且不发布空包。
 - [选材器](../../server/src/main/java/dev/studyforge/generation/EvidenceSelector.java)每三个排名分成一组，未命中项排最后。同文件前两名优先于其他文件的未命中项，同组有第三名命中时可优先展示另一文件。该回归验证固定排名下的选择行为，没有测量真实检索召回率提升。
 
@@ -50,10 +50,10 @@
 
 ## 运行指标和规模
 
-[原始计数](results.txt)包括两次规则评测与临时 Micrometer 注册表导出的 Prometheus 文本。按枚举各写入一次，未知拒绝原因落入 OTHER，验证导出名称及标签边界。示例值不代表生产流量。监控中 REPLAN_LOCAL 是规则分配，REPLAN_FALLBACK 包括无效方案、模型异常和预算保护。GOAL_UNCONFIRMED 只表示没有共同字面命中。
+[原始计数](results.txt)包括两次规则评测与临时 Micrometer 注册表导出的 Prometheus 文本。按枚举各写入一次，未知拒绝原因落入 OTHER，验证导出名称及标签边界。示例值不代表生产流量。以下为当时的监控标签，M29 起已移除分配指标。REPLAN_LOCAL 是规则分配，REPLAN_FALLBACK 包括无效方案、模型异常和预算保护。GOAL_UNCONFIRMED 只表示没有共同字面命中。
 
 从项目根目录运行 `node scripts/check-repository.cjs`。69 个 Java 主源码文件，15 张表。按非空行统计，server/src/main 为 8,862 行，server/src/test 为 3,953 行，client/src 为 1,603 行，合计 14,418 行。比 M17 增加 763 行，其中 389 行是后端测试。该口径不含评测脚本、报告、生成物与本地权重。
 
 ## 可选模型验证
 
-项目根目录运行 `node evaluation/agent/loopback.mjs`。本机 BGE 提供候选向量，Qwen3-4B-Instruct-2507-Q4_K_M 完成一组 MERGE 与一组 REPLAN。两条同义原句合并后仍保留两个来源，题位避开 E1 并分配 E2。使用临时回环密钥、固定样本和模拟预算。本次验证未运行外部付费模型、M13 整套压测、浏览器端到端或 GitHub 托管 CI。
+以下为 M29 之前的历史记录。当前 `node evaluation/agent/loopback.mjs` 仅运行语义归并探针。本机 BGE 提供候选向量，Qwen3-4B-Instruct-2507-Q4_K_M 完成一组 MERGE 与一组 REPLAN。两条同义原句合并后仍保留两个来源，题位避开 E1 并分配 E2。使用临时回环密钥、固定样本和模拟预算。本次验证未运行外部付费模型、M13 整套压测、浏览器端到端或 GitHub 托管 CI。

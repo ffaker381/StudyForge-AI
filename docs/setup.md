@@ -50,9 +50,9 @@
 | API 连不上或登录后返回 403 | 先访问 [默认会话接口](http://127.0.0.1:9090/api/v1/auth/session)。修改 SERVER_PORT 后重启 Vite。登录后刷新 CSRF，后端重启后重新登录。 |
 | MySQL 拒绝连接或 Flyway 无法迁移 | 用 `docker compose ps` 确认健康，核对已有卷初始化时的用户名和密码，以及目标库权限。新口令不会自动更新旧卷。保留原卷并先备份。 |
 | 上传或下载失败 | 检查 MinIO 端口、桶和认证。上传原件在解析时复核长度和 SHA-256，校验失败可在资料页移除后重新上传。ZIP 校验失败请重新生成。 |
-| 任务一直等待 | 看生成详情中的阶段和投递状态。WAIT_CONFIRM 等待用户确认。其他待执行任务检查 `docker compose ps` 及 `docker compose logs --tail 60 namesrv broker redis`。不同数据库应隔离 TASK_NAMESPACE、QDRANT_PREFIX 和 MINIO_BUCKET。 |
+| 任务一直等待 | 看生成详情中的阶段和投递状态。旧版 WAIT_CONFIRM 项目请点击“继续生成”。其他待执行任务检查 `docker compose ps` 及 `docker compose logs --tail 60 namesrv broker redis`。不同数据库应隔离 TASK_NAMESPACE、QDRANT_PREFIX 和 MINIO_BUCKET。 |
 | 报告提示向量降级或模型超时 | 检查 Qdrant 和本地模型健康。向量降级仍可查 SQL，索引异步补齐。模型超时可在恢复后重试，检查剩余预算。 |
-| 有题目未交付 | 先看报告中的冲突、证据与修复结果。资料不足时可补充可靠资料后新建项目。缺题不代表下载损坏。 |
+| 有题目未交付 | 先看报告中的冲突、证据与修复结果。资料不足时可补充可靠资料后重新生成学习包。缺题不代表下载损坏。 |
 
 本机演示结束后用 Ctrl+C 停止各服务，按上文停止容器。关闭开发环境不会清空数据卷，后台清理在应用运行时执行。[风险与数据保留](../evaluation/recovery/README.md)中列出了具体边界。
 
@@ -65,8 +65,8 @@
 - 如需本机真实推理，按 [本地模型配置](../evaluation/local-model/README.md) 安装独立的可选适配器。前端标明当前模型和提示版本。脚本只监听本机，模型权重不进入仓库。
 
 - 默认 `MODEL_MODE=stub`，规划按可用知识点的稳定顺序分组，重点词用于调整摘录和题目优先级。页面显示模拟调用与估算 Token，没有真实模型费用。
-- 如需远程规划、生成与审核，在项目根目录的 .env 设置 `MODEL_MODE=openai`、`MODEL_BASE_URL`（如服务商提供的 API 根地址，含 /v1）、`MODEL_NAME` 和 `MODEL_API_KEY`，再重启后端。服务需支持 /chat/completions、JSON 对象输出和 max_tokens。使用自己信任的 HTTPS 服务。启用后，目标、概念目录、冲突说明、章节重点、已分配原文摘录及待审核的内容会发送给该服务。密钥仅由服务端读取。小模型可能返回不合格甚至泄露答案的题目，演示建议先用本地模式。文本抽取和默认归并在本地完成。另设 `SEMANTIC_MERGE=true` 时，分析阶段会在大纲确认前向所配置的模型发送最多 8 对候选原句。默认关闭此选项。
-- 每个项目默认共用 60 次调用额度，含可选语义归并、规划、生成、远程审核、局部重规划和重写，Token 预算为 100000。可在 .env 设置 `MODEL_CALL_BUDGET`、`MODEL_TOKEN_BUDGET`、`MODEL_TIMEOUT_SECONDS`。每次调用前通过项目行锁预留次数和 Token，释放事务后请求模型，返回后按 usage 结算。超时、进程崩溃或未返回用量时保留预留额。Token 预估并非服务商账单上限。未分到可出题证据的批次直接记录缺口，不发起模型调用。
+- 如需远程规划、生成与审核，在项目根目录的 .env 设置 `MODEL_MODE=openai`、`MODEL_BASE_URL`（如服务商提供的 API 根地址，含 /v1）、`MODEL_NAME` 和 `MODEL_API_KEY`，再重启后端。服务需支持 /chat/completions、JSON 对象输出和 max_tokens。使用自己信任的 HTTPS 服务。启用后，目标、概念目录、冲突说明、章节重点、已分配原文摘录及待审核的内容会发送给该服务。密钥仅由服务端读取。小模型可能返回不合格甚至泄露答案的题目，演示建议先用本地模式。文本抽取和默认归并在本地完成。另设 `SEMANTIC_MERGE=true` 时，自动归并阶段会向所配置的模型发送最多 8 对候选原句。默认关闭此选项。
+- 每个项目默认共用 60 次调用额度，含可选语义归并、规划、生成、远程审核和改写。补题证据在本地分配，不消耗模型额度。项目 Token 预算为 100000。可在 .env 设置 `MODEL_CALL_BUDGET`、`MODEL_TOKEN_BUDGET`、`MODEL_TIMEOUT_SECONDS`。每次调用前通过项目行锁预留次数和 Token，释放事务后请求模型，返回后按 usage 结算。超时、进程崩溃或未返回用量时保留预留额。Token 预估并非服务商账单上限。未分到可出题证据的批次直接记录缺口，不发起模型调用。
 - 规划或生成超预算时项目进入 FAILED，子任务显示 BUDGET_EXCEEDED，停止本轮未完成任务。提高服务端预算并重启后可以重试。已完成的章节与批次不重新生成。审核期间耗尽额度则保留通过项，在报告中标明审核预算不足。用量记录复用 project.usage_json，大纲复用 project.plan_json。
 
 - 运行可选的本地 Qwen 固定样例前，按 [本地模型配置](../evaluation/local-model/README.md) 准备模型权重及 Node 依赖，确保 19107 端口空闲。项目根目录执行 `node evaluation/agent/loopback.mjs`，适配器使用临时密钥和回环地址。

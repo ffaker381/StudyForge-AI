@@ -16,7 +16,11 @@
 
 - 三组都成功下载 ZIP。对序列化题目列表与质量摘要分别做 SHA-256 比较，两项各自三组一致。未比较 ZIP 二进制，包内包含项目标识。
 - 成功用量是模拟服务每次固定回报 20 输入和 10 输出 Token。失败的 503 没有用量，按客户端预留额计入账本。两组故障对比少 6 次请求、180 个模拟 Token。该数字不能外推为真实 API 节省金额。
-- 运行 `node evaluation/checkpoints/report.cjs` 离线检查事件、故障位置、重复请求、账本和摘要。模拟服务只在脚本运行时监听 127.0.0.1，脚本会创建测试账号、项目和对象，并写入当前组的 JSON。
+- 运行 `node evaluation/checkpoints/report.cjs` 离线检查事件、故障位置、重复请求、账本和摘要。模拟服务只在脚本运行时监听 127.0.0.1，脚本会创建测试账号、项目和对象，并将当前结果写入 `.local/onepass/`。离线 report.cjs 读取的是历史记录。
+
+## M29 补题中断回归
+
+在同一模拟环境中执行 `node evaluation/checkpoints/interrupt.cjs repair`。每个题批故意漏掉最后一题，共留下两处缺口。第七次审核（首道补题的审核）首次返回 HTTP 503。脚本检查两次改写、无额外分配调用、审核恢复后无重复成功审核、八个不同证据以及 ZIP 下载。结果写入 `.local/onepass/repair.json`，与上方历史对照数据分开。
 
 ## 保存什么，什么时候复用
 
@@ -80,7 +84,7 @@ $env:SERVER_PORT='19119'
 $env:MODEL_MODE='openai'
 $env:MODEL_BASE_URL='http://127.0.0.1:19118/v1'
 $env:MODEL_NAME='fixture-v1'
-$env:MODEL_API_KEY='local-fixture'
+$env:MODEL_API_KEY=[guid]::NewGuid().ToString('N')
 $env:TASK_NAMESPACE='StudyForgeM11Experiment'
 $env:QDRANT_PREFIX='sf_m11_exp_'
 $env:MINIO_BUCKET='sf-m11-exp'
@@ -93,6 +97,7 @@ mvn spring-boot:run
 ```powershell
 node evaluation/checkpoints/interrupt.cjs control
 node evaluation/checkpoints/interrupt.cjs resumed
+node evaluation/checkpoints/interrupt.cjs repair
 node evaluation/checkpoints/report.cjs
 ```
 

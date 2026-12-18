@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ReadingText from './ReadingText.vue'
 import type { Result } from './api'
-defineProps<{pack:Result['pack'];title:string;tab:string;report:string;version?:number}>()
+defineProps<{pack:Result['pack'];title:string;tab:string;version?:number}>()
 </script>
 
 <template>
@@ -27,16 +27,8 @@ defineProps<{pack:Result['pack'];title:string;tab:string;report:string;version?:
         <h2 class="key">参考答案与解析</h2>
         <p v-for="q in pack.questions" :key="q.id" class="answer"><b>{{q.id}}　{{ q.options[q.answer] }}</b> {{q.explanation}}</p>
       </template>
-      <template v-else>
-        <template v-for="(line,i) in report.split('\n')" :key="i">
-          <h2 v-if="line.startsWith('#')">{{ line.replace(/^#+\s*/, '') }}</h2>
-          <p v-else-if="line">{{ line.replace(/^- /,'• ').replace(/^> /,'') }}</p>
-        </template>
-      </template>
-      <template v-if="tab!=='报告'">
-        <h2>原文索引</h2>
-        <p v-for="p in pack.points" :key="p.id"><b>{{p.id}}</b>　{{p.location}}<br>{{p.text}}</p>
-      </template>
+      <h2>原文索引</h2>
+      <p v-for="p in pack.points" :key="p.id"><b>{{p.id}}</b>　{{p.location}}<br>{{p.text}}</p>
     </article>
   </Teleport>
 </template>

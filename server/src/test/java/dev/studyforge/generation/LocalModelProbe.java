@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  */
 class LocalModelProbe {
     @Test
-    void semanticDecisionAndConstrainedReplan() {
+    void semanticDecisionPreservesBothSources() {
         var budget = mock(CallBudget.class);
         var task = mock(Tasks.Claim.class);
         when(task.target()).thenReturn("PROBE");
@@ -48,27 +48,8 @@ class LocalModelProbe {
         }
         assertThat(Knowledge.merge(sources, "")).hasSize(2);
         var merged = merge.merge(task, sources, "");
-        var request =
-                new ChapterReplanner.Request(
-                        "连接管理",
-                        "连接池",
-                        List.of(
-                                new ChapterReplanner.Gap(
-                                        "QUIZ:1:1:1", Critic.Verdict.DUPLICATE, "E1")),
-                        List.of(
-                                new ChapterReplanner.Option("E1", 1, "发送请求前建立连接。", false),
-                                new ChapterReplanner.Option("E2", 2, "连接池用于复用数据库连接。", true)));
-        var decision = new ChapterReplanner(client, budget).decide(task, request);
-        System.out.println(
-                "PROBE merged="
-                        + merged.size()
-                        + " plan="
-                        + decision.mode()
-                        + " assignment="
-                        + decision.assignments());
+        System.out.println("PROBE merged=" + merged.size());
         assertThat(merged).hasSize(1);
         assertThat(merged.getFirst().sources()).hasSize(2);
-        assertThat(decision.mode()).isEqualTo("模型分配");
-        assertThat(decision.assignments().getFirst().evidenceId()).isEqualTo("E2");
     }
 }

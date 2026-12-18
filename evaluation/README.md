@@ -30,4 +30,4 @@ node evaluation/performance/report.cjs
 
 例如，检查点实验在第 7 题审核时模拟服务不可用，比较重试前后对已完成题目的重复调用。故障实验包含 10 个异常场景和 1 个对照，其中一个场景需要手动重试。
 
-各目录保留当时的版本编号、输入和统计口径。旧报告中的三个向量集合对应当时的实现。自 [V13](../docs/upgrade.md) 起，只保留原文片段和知识陈述两个集合。当前版本的通过情况见 [GitHub Actions](https://github.com/ffaker381/StudyForge-AI/actions/workflows/ci.yml)。
+各目录保留当时的版本编号、输入和统计口径。当前一次生成流程的浏览器验收使用 [java.cjs](ui/java.cjs)，历史手工编辑和确认场景的 mobile.cjs、states.cjs 仅适用于旧版。旧报告中的三个向量集合对应当时的实现。自 [V13](../docs/upgrade.md) 起，只保留原文片段和知识陈述两个集合。当前版本的通过情况见 [GitHub Actions](https://github.com/ffaker381/StudyForge-AI/actions/workflows/ci.yml)。

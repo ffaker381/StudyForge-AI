@@ -3,28 +3,23 @@ import SourceQuote from './SourceQuote.vue'
 import ReadingText from './ReadingText.vue'
 import TaskTimeline from './TaskTimeline.vue'
 import PrintView from './PrintView.vue'
-import PlanEditor from './PlanEditor.vue'
-import type {Plan} from './api'
 import { nextTick, computed, onMounted, onUnmounted, ref } from 'vue'
 import { Check, CloudUpload, Download, FileText, ArrowRight, BookOpen, X } from 'lucide-vue-next'
 import { api, RequestError, type Project, type Evidence, type Outline, type Progress, type Result, type Matches } from './api'
 
-const props = defineProps<{ project: Project;owner:string }>()
+const props = defineProps<{ project: Project }>()
 const emit = defineEmits<{working:[busy:boolean]}>()
 const id = props.project.id
-const storageKey='sf:plan:'+props.owner+':'+id
 const expired=ref(false)
 const draftMode=computed(()=>state.value?.status==='DRAFT'&&!active.value)
 const uploaded=ref<{name:string;percent:number;info:string;error:boolean}[]>([])
 const notices=computed(()=>uploaded.value.filter(item=>item.info!=='完成'))
-function clearDraft(){try{sessionStorage.removeItem(storageKey);sessionStorage.removeItem('sf:editing:'+props.owner)}catch{ /* optional */ }}
 let closed=false
 const state = ref<Outline>()
 const result = ref<Result>()
 const input = ref<HTMLInputElement>()
 const message = ref('')
 const pending = ref('')
-const target=ref('')
 const targets=computed(() => state.value?.plan?.chapters.flatMap((chapter,index)=>{
   const jobs=[]
   if (chapter.words) jobs.push({key:'CHAPTER:'+(index+1),label:chapter.title+' · 手册'})
@@ -33,19 +28,6 @@ const targets=computed(() => state.value?.plan?.chapters.flatMap((chapter,index)
   })
   return jobs
 }) ?? [])
-function regenerate(){
-  const job=target.value
-  const version=progress.value?.version
-  if (!job || !version) return
-  submit(async()=>{
-    chapterIndex.value=0
-    const next=await api.regenerate(id,version,job)
-    result.value=undefined
-    selected.value=''
-    target.value=''
-    return next
-  })
-}
 const tab = ref(props.project.options.handbook ? '手册' : '题库')
 const source = ref<Evidence>()
 const preview = ref<HTMLElement>()
@@ -91,7 +73,7 @@ const guidance=computed(()=>{
   const code=lastTask.value?.errorCode??''
   if(code==='DEADLINE_EXCEEDED')return '排队和自动重试计入总时限。手动重试会重新计时，已消耗的调用预算不会重置。'
   if(code==='BUDGET_EXCEEDED')return '调用或 Token 预算已用完。已完成的步骤会保留，提高服务端预算后可继续。'
-  if(code==='NO_DELIVERABLE')return '没有足够的可用内容。请查看审核报告并补充资料后新建项目。'
+  if(code==='NO_DELIVERABLE')return '没有足够的可用内容。请查看审核报告并补充资料后重新生成。'
   if(code==='MODEL_INVALID_PLAN')return '模型未能正确分配知识点，已尝试修正一次。可重试规划，无需重新上传资料。'
   if(code==='DATA_CONFLICT')return '项目数据发生冲突，请刷新后确认当前进度。'
   if(code==='MODEL_CIRCUIT_OPEN')return '模型连续不可用，已暂停发送请求。服务恢复后可继续重试，已保存的审核进度会复用。'
@@ -127,7 +109,6 @@ async function load() {
   disconnect()
   const outline = await api.outline(id)
   expired.value=false
-  if(outline.status!=='WAIT_CONFIRM') clearDraft()
   if(!outline.exportId)result.value=undefined
   if (!outline.source) {
     progress.value = undefined
@@ -238,18 +219,6 @@ function submit(action: () => Promise<Progress>) {
   })
 }
 
-const saved=ref(false)
-function savePlan(draft:Plan, confirm:boolean) {
-  run('正在保存大纲…', async()=>{
-    const updated=await api.edit(id,draft)
-    clearDraft()
-    state.value!.plan=updated
-    saved.value=true
-    if(confirm) await track(await api.confirm(id,updated.revision))
-    document.querySelector('dialog[open]')?.scrollTo(0,0)
-  })
-}
-
 function retry() {
   const task = lastTask.value
   if (task) submit(() => api.retry(id,task.id))
@@ -279,8 +248,8 @@ onMounted(() => run('正在打开…', load))
 <template>
   <section class="materials">
     <div class="steps" aria-label="项目阶段">
-      <span v-for="(step,i) in ['上传资料','确认大纲','生成详情','成品预览']" :key="step"
-        :class="{active: i <= (!active && state?.exportId ? 3 : progress?.version ? 2 : state?.chunks ? 1 : 0)}">
+      <span v-for="(step,i) in ['上传资料','生成与审核','查看学习包']" :key="step"
+        :class="{active: i <= (!active && state?.exportId ? 2 : progress && !draftMode ? 1 : 0)}">
         <b>{{ i+1 }}</b>{{ step }}
       </span>
     </div>
@@ -304,19 +273,15 @@ onMounted(() => run('正在打开…', load))
         <button class="link" v-if="!pending" @click="uploaded=[]">清除提示</button>
       </div>
       <template v-if="state.source">
-        <div class="tools" :class="{compact:state.status==='WAIT_CONFIRM'&&!active}">
+        <div class="tools">
         <section v-if="state.quality && !active" class="review">
-          <div class="bar"><strong>质量审核</strong><small>版本 {{ state.quality.version }}</small></div>
-          <div class="metrics">
-            <span v-if="state.quality.handbook.total">手册覆盖 <b>{{state.quality.handbook.covered}} / {{state.quality.handbook.total}}</b></span>
-            <span v-if="state.quality.quiz.total">题库覆盖 <b>{{state.quality.quiz.covered}} / {{state.quality.quiz.total}}</b></span>
-            <span>修复通过 <b>{{state.quality.repaired}} 项</b></span>
-            <span>排除 <b>{{state.quality.excluded}} 项</b></span>
-          </div>
-          <small v-if="state.quality.missingQuestions||state.quality.missingChapters" class="warning">缺少 {{[state.quality.missingQuestions?state.quality.missingQuestions+' 道题':'',state.quality.missingChapters?state.quality.missingChapters+' 章':''].filter(Boolean).join('、')}}。未通过的内容已排除。</small>
+          <strong>交付说明</strong>
+          <small v-if="state.quality.missingQuestions||state.quality.missingChapters" class="warning">缺少 {{[state.quality.missingQuestions?state.quality.missingQuestions+' 道题':'',state.quality.missingChapters?state.quality.missingChapters+' 章':''].filter(Boolean).join('、')}}。未通过审核的内容已排除。</small>
+          <small v-else-if="state.exportId">已交付计划中的内容，可点击引用核对原文。</small>
           <small v-if="state.quality.conflicts" class="warning">有 {{ state.quality.conflicts }} 组未决冲突，详情见知识归并。</small>
-          <details v-if="!state.exportId"><summary>查看审核报告</summary><p class="quote">{{state.quality.markdown}}</p></details>
+          <details><summary>查看审核报告</summary><p class="quote">{{result?.report || state.quality.markdown}}</p></details>
         </section>
+        <details v-else-if="result"><summary>交付说明</summary><p class="quote">{{result.report}}</p></details>
         <details class="documents" :open="draftMode||stopped||progress?.stage==='PARSE'">
           <summary>项目资料 · {{state.documents.length}} 份</summary>
         <div v-for="doc in state.documents" :key="doc.id" class="file">
@@ -331,7 +296,7 @@ onMounted(() => run('正在打开…', load))
         </details>
         <small class="disclosure" v-if="state.remote && !state.exportId">{{state.loopback ? "本机模型" : "外部模型"}} · {{state.model}} · {{state.promptVersion}}。分析、生成和审核会向该模型发送目标、概念和选中摘录。启用语义归并后，分析时还会发送待判定的原句对。</small>
         <details v-if="state.plan && progress && progress.version>=1" class="usage">
-          <summary>已确认大纲 · 版本 {{progress.version}} · {{state.plan.chapters.length}} 章</summary>
+          <summary>学习计划 · 版本 {{progress.version}} · {{state.plan.chapters.length}} 章</summary>
           <small>合计 {{state.plan.chapters.reduce((n,c)=>n+c.words,0)}} 字 · {{state.plan.chapters.reduce((n,c)=>n+c.questions,0)}} 题</small>
           <small v-for="(chapter,i) in state.plan.chapters" :key="i">{{i+1}}. {{chapter.title}} · {{chapter.words}} 字 · {{chapter.questions}} 题　{{chapter.focus}}</small>
         </details>
@@ -342,16 +307,6 @@ onMounted(() => run('正在打开…', load))
           <small v-for="(event,i) in state.usage.events" :key="i">{{event.model}} · {{event.role}} · {{event.target}} · {{event.millis}} ms · {{event.code}}</small>
         </details>
         <TaskTimeline v-if="progress && !active" :snapshot="progress" :outline="state" :targets="targets" :active="false"/>
-          <details v-if="targets.length && result && state.exportId && !active" class="regenerate">
-            <summary>局部重生成</summary>
-            <p>仅重新生成选中的部分，再检查全包并创建新版本。操作会使用项目预算，当前下载链接将失效。</p>
-            <select aria-label="重生成范围" v-model="target">
-              <option disabled value="">选择章节或题目批次</option>
-              <option v-for="job in targets" :key="job.key" :value="job.key">{{job.label}}</option>
-            </select>
-            <small v-if="target">将更新「{{targets.find(j=>j.key===target)?.label}}」，复用其余 {{targets.length-1}} 项。建议先下载版本 {{progress?.version}}。</small>
-            <button class="primary" :disabled="!target || !!pending" @click="regenerate">确认重生成</button>
-          </details>
         </div>
         <div v-if="active && progress" class="outline" role="status">
           <div class="bar">
@@ -375,18 +330,13 @@ onMounted(() => run('正在打开…', load))
           <button v-if="lastTask.errorCode!=='NO_DELIVERABLE'" class="primary" :disabled="!!pending" @click="retry">{{ lastTask.status==='FAILED' ? '重试此步骤' : '继续任务' }}</button>
         </div>
         <div v-else-if="state.status === 'DRAFT'" class="bar summary">
-          <p>共 {{ state.documents.length }} 份资料，解析成功后锁定。</p>
-          <button class="primary" :disabled="!!pending" @click="submit(() => api.analyze(id))">解析资料 <ArrowRight/></button>
+          <p>共 {{ state.documents.length }} 份资料，开始后自动整理、生成和审核。</p>
+          <button class="primary" :disabled="!!pending" @click="submit(() => api.analyze(id))">开始生成 <ArrowRight/></button>
         </div>
-        <template v-else-if="state.status==='WAIT_CONFIRM' && state.plan">
-          <small v-if="saved" role="status">大纲已保存 · 修订 {{state.plan.revision}}</small>
-          <PlanEditor :resume-key="'sf:editing:'+owner" :project-id="id" :storage-key="storageKey" :usage="state.usage" :remote="state.remote" @input="saved=false" :key="state.plan.revision" :initial="state.plan" :options="project.options"
-            :pending="!!pending || expired" :claims="state.claims" @save="savePlan"/>
-        </template>
         <div v-else-if="state.status === 'WAIT_CONFIRM'" class="outline">
-          <strong>01　{{ state.chapter }}</strong>
-          <p>本次生成一章。仅使用范围内的陈述，冲突及排除原因列入报告。</p>
-          <button class="primary" :disabled="!!pending" @click="submit(() => api.confirm(id))">确认并生成学习包 <ArrowRight/></button>
+          <strong>旧版项目尚未生成</strong>
+          <p>将使用已保存的学习计划继续生成，保留此前的模型用量。</p>
+          <button class="primary" :disabled="!!pending" @click="submit(() => api.resumeLegacy(id))">继续生成 <ArrowRight/></button>
         </div>
         <template v-if="result && state.exportId && !active">
           <div class="bar summary delivery">
@@ -395,18 +345,17 @@ onMounted(() => run('正在打开…', load))
             <button class="link" @click="printPreview">打印{{tab}}</button>
             <a :href="'/api/v1/projects/'+id+'/exports/'+state.exportId" download><Download/>下载 ZIP</a>
           </div>
-          <p v-if="state.status==='PARTIAL_SUCCESS'" class="partial-note">部分内容未通过审核或缺少证据，已保留通过项。详见报告。</p>
+          <p v-if="state.status==='PARTIAL_SUCCESS'" class="partial-note">部分内容未通过审核或缺少证据，已保留通过项。详见交付说明。</p>
           <nav>
-            <button v-for="name in [result.pack.handbook && '手册',result.pack.requested > 0 && '题库','报告'].filter(Boolean)"
+            <button v-for="name in [result.pack.handbook && '手册',result.pack.requested > 0 && '题库'].filter(Boolean)"
               :key="String(name)" :aria-pressed="tab===name" @click="changeTab(String(name))">{{ name }}</button>
           </nav>
-          <PrintView :pack="result.pack" :title="project.title" :tab="tab" :report="result.report" :version="progress?.version"/>
+          <PrintView :pack="result.pack" :title="project.title" :tab="tab" :version="progress?.version"/>
           <div v-if="tab==='手册' && sections.length>1" class="chapter-links" aria-label="章节导航">
             <button v-for="(section,i) in sections" :key="i" :aria-current="chapterIndex===i" @click="jump(i)">{{i+1}}. {{section.title}}</button>
           </div>
           <section ref="preview" class="preview" tabindex="0" :aria-label="tab+'预览'">
-            <p v-if="tab==='报告'" class="quote">{{ result.report }}</p>
-            <template v-else-if="tab==='手册'">
+            <template v-if="tab==='手册'">
               <template v-if="result.pack.sections.length">
                 <section v-for="(section,i) in result.pack.sections" :key="i">
                   <h4 :data-section="i" tabindex="-1">第 {{i+1}} 章　{{section.title}}</h4>
@@ -434,7 +383,7 @@ onMounted(() => run('正在打开…', load))
               </template>
             </template>
             <template v-else>
-              <p v-if="!result.pack.questions.length">没有可练习的题目。请查看报告。</p>
+              <p v-if="!result.pack.questions.length">没有可练习的题目。请查看交付说明。</p>
               <div class="entry" v-for="q in result.pack.questions" :key="q.id">
                 <small>{{ q.id }} · {{ types[q.type] }} · {{ conceptNames.get(result.pack.points.find(p=>p.id===q.evidenceId)?.conceptId ?? -1) }}</small>
                 <ReadingText :text="q.stem"/>
@@ -452,7 +401,7 @@ onMounted(() => run('正在打开…', load))
           </section>
           <small>解压后可直接打开 {{ result.pack.requested ? 'quiz.html 离线练习' : 'handbook.md 阅读' }}。</small>
         </template>
-        <details v-if="state.claims.length && !active" class="knowledge" :open="state.status==='WAIT_CONFIRM'">
+        <details v-if="state.claims.length && !active" class="knowledge">
           <summary>知识归并 · {{ state.chunks }} 个片段 · {{ state.claims.length }} 条陈述 · {{ excluded }} 条排除</summary>
           <form class="finder" @submit.prevent="search()">
             <input v-model="query" aria-label="检索原文" placeholder="输入问题或关键术语" maxlength="300"/>
@@ -497,11 +446,6 @@ input[hidden]{display:none}
 .dropzone:hover{background:#e5f3dc}
 .dropzone svg{width:32px;height:32px}
 .review{margin-top:14px;padding:14px;border-radius:12px;background:#eff6ec;font-size:14px}
-.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:12px 0;font-size:12px;color:var(--secondary)}
-.metrics b{display:block;font-size:16px;color:var(--forest);margin-top:3px}
-.regenerate{padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
-.regenerate select{font:inherit;padding:10px;max-width:100%;border:1px solid var(--line);border-radius:9px;margin:6px 10px 6px 0;background:white}
-.regenerate p{margin:10px 0;line-height:1.6}
 .usage{margin:14px 0;font-size:13px}
 .preview section+section{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
 .knowledge{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:14px}
@@ -543,16 +487,10 @@ summary{cursor:pointer;color:#156849}
 .queue b{font-weight:500;max-width:200px}
 .queue progress{grid-column:1/-1}
 .queue .failed,.materials .warning{color:var(--warn)}
-.documents,.usage,.knowledge,.regenerate{font-size:13px;margin:8px 0;padding:6px 2px;border:none}
-.documents[open],.knowledge[open],.regenerate[open],.usage[open]{padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.documents,.usage,.knowledge{font-size:13px;margin:8px 0;padding:6px 2px;border:none}
+.documents[open],.knowledge[open],.usage[open]{padding:12px 14px;border:1px solid var(--line);border-radius:12px}
 summary{font-weight:500;line-height:1.6;color:var(--forest)}
 .disclosure{margin-top:10px}
-.compact{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap}
-.compact details{margin:0;padding:4px 0}
-.compact details:not([open]){border:0}
-.compact details[open]{flex-basis:100%;padding:12px}
-.compact .disclosure{flex-basis:100%;order:1;margin:6px 0}
-@media(max-width:600px){.compact{gap:6px 14px}.compact .timeline{flex-basis:100%}}
 .outline{padding:20px;border-radius:var(--radius);background:var(--muted);margin-top:14px}
 .outline .bar{gap:5px;flex-wrap:wrap}
 .outline .timeline{margin:0;background:white}
@@ -560,8 +498,6 @@ summary{font-weight:500;line-height:1.6;color:var(--forest)}
 .dropzone{padding-block:52px;border-radius:var(--radius);gap:14px;background:var(--muted);font-size:17px}
 .dropzone svg{width:40px;height:40px}
 .review{padding:18px;background:var(--tint)}
-.metrics{grid-template-columns:repeat(4,1fr);margin:14px 0 0;font-size:13px}
-.metrics b{font-size:19px}
 .review .warning{margin-top:10px;font-size:13px}
 .delivery strong{font-size:18px;flex:1}
 .delivery a{flex:none}
@@ -580,7 +516,6 @@ nav button[aria-pressed=true]{background:white;border-bottom:3px solid var(--for
 .preview .entry+.entry{margin-top:18px;padding-top:18px}
 .preview .entry small{margin-bottom:8px}
 .usage small{margin-top:6px}
-.regenerate button{margin-top:8px}
 @media(min-width:760px){
  .materials:has(.delivery){display:grid;grid-template-columns:minmax(0,1fr) 262px;column-gap:22px;align-items:start}
  .materials:has(.delivery)>*{grid-column:1;min-width:0}
@@ -605,7 +540,6 @@ nav button[aria-pressed=true]{background:white;border-bottom:3px solid var(--for
  .steps span{flex-direction:column;gap:6px;flex:1;font-size:12px}
  .steps span:not(:last-child):after{display:none}
  .outline{padding:14px;font-size:14px}
- .metrics{grid-template-columns:1fr 1fr}
  .preview{padding:14px;max-height:62vh}
  .preview h4{font-size:16px}
  .materials:has(.delivery){display:flex;flex-direction:column}
@@ -618,6 +552,5 @@ nav button[aria-pressed=true]{background:white;border-bottom:3px solid var(--for
  .file{padding:10px}
  .file div{min-width:0}
  .finder button{padding-inline:6px}
- .regenerate select{width:100%}
 }
 </style>

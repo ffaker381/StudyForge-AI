@@ -8,10 +8,8 @@ import dev.studyforge.knowledge.KnowledgeStore;
 import dev.studyforge.task.Tasks.Claim;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -20,7 +18,6 @@ class PlanService {
     private final JdbcTemplate db;
     private final ObjectMapper json;
     private final AgentClient agent;
-    private final ProjectService projects;
     private final KnowledgeStore knowledge;
 
     Plan read(long id) {
@@ -194,28 +191,5 @@ class PlanService {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException(e);
         }
-    }
-
-    @Transactional
-    public Plan edit(long owner, long project, Plan draft) {
-        var states =
-                db.queryForList(
-                        """
-            SELECT status FROM project WHERE id=? AND user_id=? AND deleted_at IS NULL FOR UPDATE
-            """,
-                        String.class,
-                        project,
-                        owner);
-        if (states.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "项目不存在");
-        var current = read(project);
-        if (!"WAIT_CONFIRM".equals(states.getFirst())
-                || current == null
-                || current.revision() != draft.revision())
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "大纲已更新或冻结，请刷新后再操作");
-        var opts = projects.get(owner, project).getOptions();
-        draft.validate(knowledge.claims(project), opts.handbook(), opts.quiz());
-        var saved = new Plan(current.revision() + 1, draft.chapters());
-        write(project, saved);
-        return saved;
     }
 }

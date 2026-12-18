@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.studyforge.generation.ChapterReplanner.*;
 import dev.studyforge.knowledge.KnowledgeStore;
 import dev.studyforge.knowledge.KnowledgeStore.Claim;
 import dev.studyforge.knowledge.KnowledgeStore.Evidence;
@@ -290,90 +289,24 @@ class ReviewCheckpointsTest {
     }
 
     @Test
-    void localReplanValidatesScopeAndReusesExactlyOneDecision() {
-        var budget = mock(CallBudget.class);
-        when(budget.read(claim.project()))
-                .thenReturn(new CallBudget.Usage(0, 0, 60, 100000, List.of()));
-        when(agent.remote()).thenReturn(true);
-        var planner = new ChapterReplanner(agent, budget);
-        var gaps = List.of(new Gap("QUIZ:1:1:1", DUPLICATE, "E0"));
-        var candidates =
-                List.of(
-                        new StudyPack.Point("E1", 1, "a", "第一条", 1L, List.of()),
-                        new StudyPack.Point("E2", 2, "b", "第二条", 1L, List.of()),
-                        new StudyPack.Point("E3", 3, "c", "跨章", 2L, List.of()));
-        var valid = new Proposal(List.of(new Assignment("QUIZ:1:1:1", "E2")));
-        var invalid = new Proposal(List.of(new Assignment("QUIZ:1:1:1", "E3")));
-        when(agent.run(eq(claim), eq("REPLAN"), anyString(), any(), eq(Proposal.class), any()))
-                .thenReturn(valid, invalid);
-        var first =
-                planner.plan(
-                        claim,
-                        store.open(claim, plan),
-                        0,
-                        1,
-                        plan.chapters().getFirst(),
-                        gaps,
-                        candidates,
-                        Set.of());
-        assertThat(first.assignments()).isEqualTo(valid.assignments());
-        var replay =
-                planner.plan(
-                        claim,
-                        store.open(claim, plan),
-                        0,
-                        1,
-                        plan.chapters().getFirst(),
-                        gaps,
-                        candidates,
-                        Set.of());
-        assertThat(replay).isEqualTo(first);
-        verify(agent, times(1))
-                .run(eq(claim), eq("REPLAN"), anyString(), any(), eq(Proposal.class), any());
-        var second =
-                planner.plan(
-                        claim,
-                        store.open(claim, plan),
-                        0,
-                        2,
-                        plan.chapters().getFirst(),
-                        gaps,
-                        candidates,
-                        Set.of());
-        assertThat(second.mode()).isEqualTo("无效方案回退");
-        assertThat(second.assignments().getFirst().evidenceId()).isEqualTo("E1");
-    }
-
-    @Test
-    void rejectsDuplicateSlotsOrEvidenceAndProtectsBudget() {
-        var budget = mock(CallBudget.class);
-        var planner = new ChapterReplanner(agent, budget);
-        var request =
-                new Request(
-                        "t",
-                        "f",
-                        List.of(new Gap("A", DUPLICATE, "E2"), new Gap("B", MISSING, null)),
-                        List.of(new Option("E1", 1, "a", true), new Option("E2", 2, "b", true)));
-        var expected = ChapterReplanner.allocate(request);
-        var first = expected.getFirst();
-        for (var response :
-                List.of(
-                        List.of(first, first),
-                        List.of(first, new Assignment("B", "E1")),
-                        List.of(first, new Assignment("C", "E2")),
-                        List.of(new Assignment("A", "E2"), new Assignment("B", "E1")))) {
-            assertThat(ChapterReplanner.valid(request, expected, new Proposal(response))).isFalse();
+    void legacyAllocationDoesNotInvalidateAnUnchangedRepair() {
+        store.open(claim, plan)
+                .compute("CHAPTER:1", 1, "REPLAN", "old", String.class, () -> "legacy");
+        for (var source : List.of("E1", "E1", "E2")) {
+            var answer =
+                    store.open(claim, plan)
+                            .compute(
+                                    "QUIZ:1:1:1",
+                                    1,
+                                    "REPAIR",
+                                    source,
+                                    String.class,
+                                    () -> {
+                                        calls.incrementAndGet();
+                                        return "answer:" + source;
+                                    });
+            assertThat(answer).isEqualTo("answer:" + source);
         }
-        when(agent.remote()).thenReturn(true);
-        when(budget.read(claim.project()))
-                .thenReturn(
-                        new CallBudget.Usage(59, 0, 60, 100000, List.of()),
-                        new CallBudget.Usage(0, 0, 60, 100000, List.of()));
-        assertThat(planner.decide(claim, request).mode()).isEqualTo("预算保护");
-        when(agent.run(eq(claim), eq("REPLAN"), anyString(), any(), eq(Proposal.class), any()))
-                .thenThrow(new AgentClient.ModelFailure("TIMEOUT", false, "timeout"));
-        var fallback = planner.decide(claim, request);
-        assertThat(fallback.mode()).isEqualTo("模型异常回退");
-        assertThat(fallback.assignments()).isEqualTo(expected);
+        assertThat(calls).hasValue(2);
     }
 }

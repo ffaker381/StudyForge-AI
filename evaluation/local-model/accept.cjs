@@ -44,18 +44,18 @@ async function stage(){
     console.log(state.tasks.filter(t=>t.status==='FAILED'),(await outline()).usage)
     throw Error('Task failed')
   }
-  if(['WAIT_CONFIRM','COMPLETED','PARTIAL_SUCCESS'].includes(last))return state
+  if(['COMPLETED','PARTIAL_SUCCESS'].includes(last))return state
   await wait(600)
  }
  throw Error('Timed out')
 }
 await post(path+'/analyze')
-assert.equal((await stage()).status,'WAIT_CONFIRM')
+const status=await stage()
 const first=await outline()
 console.log('plan',JSON.stringify(first.plan))
 assert(first.usage.events.length>0)
-assert(first.usage.events.every(e=>e.role==='PLANNER'))
-assert.equal(first.exportId,null)
+assert(first.usage.events.some(e=>e.role==='PLANNER'))
+assert(first.exportId)
 const plan=first.plan
 const hits=[]
 if(!pilot){
@@ -68,10 +68,6 @@ if(!pilot){
  }
  fs.writeFileSync(output+'-evidence.json',JSON.stringify(hits,null,2))
 }
-plan.chapters[0].focus=pilot?'缓存命中':'讲清适用条件与面试中容易混淆的边界'
-const edited=await call(path+'/outline',{method:'PUT',data:plan})
-await post(path+'/confirm',{revision:edited.revision})
-const status=await stage()
 const {usage,quality,exportId}=await outline()
 const {pack,report}=await call(path+'/artifacts')
 const elapsedMs=Date.now()-start

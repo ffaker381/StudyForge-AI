@@ -166,7 +166,7 @@ public class AgentClient {
         int limit =
                 switch (role) {
                     case "CRITIC" -> 256;
-                    case "MERGE", "REPLAN" -> 600;
+                    case "MERGE" -> 600;
                     case "REPAIR" -> 900;
                     case "QUIZ" -> 2400;
                     default -> 3000;
@@ -274,7 +274,6 @@ public class AgentClient {
                     switch (role) {
                         case "CRITIC" -> "support";
                         case "MERGE" -> "votes";
-                        case "REPLAN" -> "assignments";
                         case "CHAPTER" -> "paragraphs";
                         case "QUIZ" -> "questions";
                         case "PLANNER" -> "chapters";

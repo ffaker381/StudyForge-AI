@@ -4,7 +4,7 @@ const {execFileSync} = require('node:child_process')
 const assert = require('node:assert/strict')
 const path = require('node:path')
 const run = (binary,args) => execFileSync(binary,args,{encoding:'utf8',windowsHide:true})
-const files = [...new Set(run('git',['ls-files','-co','--exclude-standard','-z']).split('\0').filter(Boolean))]
+const files = [...new Set(run('git',['ls-files','-co','--exclude-standard','-z']).split('\0').filter(f=>f && fs.existsSync(f)))]
 assert(files.includes('server/pom.xml') && files.includes('.env.example'))
 const counts={files:files.length,mainJava:0,server:0,tests:0,client:0,tools:0,tables:0,sampleZips:0}
 function checkText(name,body){

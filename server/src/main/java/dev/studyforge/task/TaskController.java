@@ -21,29 +21,14 @@ class TaskController {
     @PostMapping("/analyze")
     ResponseEntity<Tasks.Snapshot> analyze(
             @AuthenticationPrincipal Account user, @PathVariable long projectId) {
-        tasks.start(user.id(), projectId, Phase.PARSE);
+        tasks.start(user.id(), projectId);
         return accepted(user, projectId);
     }
-
-    record Confirmation(int revision) {}
 
     @PostMapping("/confirm")
-    ResponseEntity<Tasks.Snapshot> confirm(
-            @AuthenticationPrincipal Account user,
-            @PathVariable long projectId,
-            @RequestBody(required = false) Confirmation body) {
-        tasks.start(user.id(), projectId, Phase.GENERATE, body == null ? 0 : body.revision());
-        return accepted(user, projectId);
-    }
-
-    record Regeneration(int version, String target) {}
-
-    @PostMapping("/regenerate")
-    ResponseEntity<Tasks.Snapshot> regenerate(
-            @AuthenticationPrincipal Account user,
-            @PathVariable long projectId,
-            @RequestBody Regeneration body) {
-        tasks.regenerate(user.id(), projectId, body.version(), body.target());
+    ResponseEntity<Tasks.Snapshot> resumeLegacy(
+            @AuthenticationPrincipal Account user, @PathVariable long projectId) {
+        tasks.resumeLegacy(user.id(), projectId);
         return accepted(user, projectId);
     }
 

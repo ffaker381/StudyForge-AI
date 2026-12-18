@@ -89,6 +89,7 @@ export const api = {
   },
   projects: (page: number) => request<Page>('/projects?size=9&page=' + page),
   project: (id: number) => request<Project>('/projects/' + id),
+  settings: () => request<{limit:number;remote:boolean;loopback:boolean;model:string}>('/projects/settings'),
   create: (draft: Draft) => request<Project>('/projects', 'POST', draft),
   remove: (id: number) => request<void>('/projects/' + id, 'DELETE'),
   search: (id:number, q:string, concept?:number) => request<Matches>('/projects/'+id+'/search?q='+encodeURIComponent(q)+(concept?'&conceptId='+concept:'')),
@@ -117,9 +118,7 @@ export const api = {
   cancel: (id:number) => request<Progress>('/projects/'+id+'/cancel','POST'),
   retry: (id:number, task:number) => request<Progress>('/projects/'+id+'/tasks/'+task+'/retry','POST'),
   analyze: (id:number) => request<Progress>('/projects/'+id+'/analyze','POST'),
-  edit: (id:number, plan:Plan) => request<Plan>('/projects/'+id+'/outline','PUT',plan),
-  confirm: (id:number, revision=0) => request<Progress>('/projects/'+id+'/confirm','POST',{revision}),
-  regenerate: (id:number, version:number, target:string) => request<Progress>('/projects/'+id+'/regenerate','POST',{version,target}),
+  resumeLegacy: (id:number) => request<Progress>('/projects/'+id+'/confirm','POST'),
   result: (id:number) => request<Result>('/projects/'+id+'/artifacts'),
   evidence: (id:number, key:string) => request<Evidence>('/projects/'+id+'/evidence/'+key)
 }

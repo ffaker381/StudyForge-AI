@@ -36,15 +36,15 @@
 
 [生成器测试](../../server/src/test/java/dev/studyforge/generation/ReviewCheckpointsTest.java)将一条争议证据和一条跨章节证据排在相关证据前面，断言手册及题库首选符合条件的第 6 个概念。两批合计 6 个证据不重复，后续取材不再检索，失效租约写入被拒绝。这个测试控制了检索排名，验证排序如何影响生成器输入，没有测量大规模检索精度。
 
-## M17 局部重规划
+## M29 本地分配补题证据
 
-[局部规划器](../../server/src/main/java/dev/studyforge/generation/ChapterReplanner.java)只分配本章可用证据。失败原因、原证据和未覆盖概念进入规划请求。通过的题位不参与分配，重复编号、越界证据或缺项触发整份方案回退。每章每轮最多 8 个待修复题位与 12 个候选，仍受两轮修复、项目预算和时间上限约束。重试按输入摘要复用计划，修复后仍由 Critic 审核。报告记录规划方式和分配数量。
-
-[审核回归](../../server/src/test/java/dev/studyforge/generation/ReviewCheckpointsTest.java)覆盖预算不足、超时、非法方案、同输入续审。[HTTP 流程](../../server/src/test/java/dev/studyforge/ProjectFlowTest.java)注入虚构引用和错误答案，核对报告、修复数量和最终交付。
+M17 曾在本地分配后请求模型再选一次证据。当前版本仅使用[本地匹配](../../server/src/main/java/dev/studyforge/generation/RepairMatcher.java)。[穷举对照](../../server/src/test/java/dev/studyforge/generation/OptimizationTest.java)检查分配数量和来源唯一性。[审核回归](../../server/src/test/java/dev/studyforge/generation/ReviewCheckpointsTest.java)检查旧分配记录与改写检查点的兼容性。[HTTP 流程](../../server/src/test/java/dev/studyforge/ProjectFlowTest.java)注入虚构引用和错误答案，核对报告、修复数量和最终交付。
 
 ## 可选真实模型验证
 
-按 [M7 的本地模型准备步骤](../local-model/README.md)安装依赖和权重。停止占用回环地址 19107 端口的旧适配器后，从项目根目录运行 `node evaluation/agent/loopback.mjs`。脚本只在进程内生成临时密钥，单独运行 [LocalModelProbe](../../server/src/test/java/dev/studyforge/generation/LocalModelProbe.java)，不计入常规 113 项。这里使用真实 BGE 和 Qwen3-4B-Instruct-2507-Q4_K_M，预算与任务对象使用替身。
+按 [M7 的本地模型准备步骤](../local-model/README.md)安装依赖和权重。停止占用回环地址 19107 端口的旧适配器后，从项目根目录运行 `node evaluation/agent/loopback.mjs`。脚本只在进程内生成临时密钥，单独运行 [LocalModelProbe](../../server/src/test/java/dev/studyforge/generation/LocalModelProbe.java)，当前只验证语义归并，不计入常规测试。这里使用真实 BGE 和 Qwen3-4B-Instruct-2507-Q4_K_M，预算与任务对象使用替身。
+
+以下两条为 M17 历史结果。
 
 - 两条关于连接池复用数据库连接的陈述经规则处理仍为两条，经模型判定归并为一条，两个来源均保留。
 - 为重复题位重新分配证据，模型从两个选项中选出 E2，服务端校验通过。

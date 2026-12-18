@@ -49,6 +49,28 @@ class KnowledgeTest {
     }
 
     @Test
+    void equivalentPermissionsInDefinitionsRetainBothQuotesAndOppositeStaysDisputed()
+            throws Exception {
+        var parser = new SourceParser(600000);
+        var facts = new ArrayList<Knowledge.Source>();
+        for (String statement :
+                List.of("空值约束是指键和值都不能为 null。", "空值约束指的是键和值都不能为 null。", "空值约束是指键和值都可以为 null。")) {
+            var chunks =
+                    parser.parse(
+                            "txt", statement.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            var item = Knowledge.extract(chunks).values().iterator().next().getFirst();
+            facts.add(
+                    new Knowledge.Source(facts.size() + 1, 1, facts.size() + ".txt", "", "", item));
+        }
+        var equivalent = Knowledge.merge(facts.subList(0, 2), "");
+        assertThat(equivalent).hasSize(1);
+        assertThat(equivalent.getFirst().sources()).containsExactlyElementsOf(facts.subList(0, 2));
+        assertThat(Knowledge.merge(facts, ""))
+                .hasSize(2)
+                .allMatch(m -> m.review().equals("DISPUTED"));
+    }
+
+    @Test
     void reciprocalRankCountsEachRouteOnce() {
         var scores = Retrieval.fuse(List.of(1L, 2L, 2L), List.of(2L, 3L));
         assertThat(scores.get(2L)).isEqualTo(1d / 62 + 1d / 61);

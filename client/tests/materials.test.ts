@@ -18,7 +18,7 @@ class Stream extends EventTarget {
   close=vi.fn()
   constructor(){ super(); Stream.current=this }
 }
-const render=()=>mount(Materials,{props:{project,owner:'student'}})
+const render=()=>mount(Materials,{props:{project}})
 let view:ReturnType<typeof render>
 beforeEach(()=>{
   vi.useFakeTimers({toFake:['setTimeout','clearTimeout']})
@@ -35,6 +35,18 @@ afterEach(()=>{
 })
 
 describe('任务进度和重试',()=>{
+  it('旧项目只在用户点击继续后提交一次',async()=>{
+    vi.mocked(api.outline).mockResolvedValue({...outline,status:'WAIT_CONFIRM'} as any)
+    vi.mocked(api.status).mockResolvedValue(snapshot('WAIT_CONFIRM') as any)
+    const resume=vi.spyOn(api,'resumeLegacy').mockResolvedValue(snapshot('GENERATING') as any)
+    view=render()
+    await flushPromises()
+    expect(resume).not.toHaveBeenCalled()
+    const button=view.findAll('button').find(b=>b.text()==='继续生成')!
+    await Promise.all([button.trigger('click'),button.trigger('click')])
+    await flushPromises()
+    expect(resume).toHaveBeenCalledExactlyOnceWith(7)
+  })
   it('断线后查询快照并忽略旧连接迟到的事件',async()=>{
     view=render()
     await flushPromises()

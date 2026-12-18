@@ -13,7 +13,6 @@ record ReviewReport(
         List<Trial> trials,
         Map<Long, String> names,
         int conflicts,
-        List<String> adjustments,
         List<GoalReview.Check> goals) {
     private Coverage coverage(boolean book) {
         var expected = new LinkedHashSet<Long>();
@@ -83,7 +82,6 @@ record ReviewReport(
                         .append("\n");
             }
         } else report.append("- 学习目标未拆出可核对的短语，请人工核对。\n");
-        adjustments.forEach(note -> report.append("- 局部重规划 · ").append(note).append("\n"));
         counts.forEach(
                 (name, n) ->
                         report.append("- ").append(name).append(" · ").append(n).append(" 次\n"));

@@ -86,14 +86,6 @@ class MaterialController {
                 reviews.summary(projectId));
     }
 
-    @PutMapping("/outline")
-    Plan edit(
-            @AuthenticationPrincipal Account user,
-            @PathVariable long projectId,
-            @RequestBody Plan plan) {
-        return plans.edit(user.id(), projectId, plan);
-    }
-
     @PostMapping("/documents")
     Workspace upload(
             @AuthenticationPrincipal Account user,

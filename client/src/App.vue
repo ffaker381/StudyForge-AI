@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { ArrowRight, Eye, EyeOff, UserRound, LockKeyhole, LibraryBig, CalendarDays, BookOpen, Check, ChevronLeft, ChevronRight, FileText,
+import { ArrowRight, Eye, EyeOff, UserRound, LockKeyhole, LibraryBig, CalendarDays, BookOpen, ChevronLeft, ChevronRight, FileText,
   Layers, LogOut, Plus, Trash2, X } from 'lucide-vue-next'
-import { api, RequestError, type Draft, type Page, type Project } from './api'
+import { api, RequestError, type Page, type Project } from './api'
 import Books from './Books.vue'
 import Materials from './Materials.vue'
+import NewPack from './NewPack.vue'
 
 const ready = ref(false)
 const showPassword=ref(false)
@@ -17,11 +18,11 @@ const error = ref('')
 const dialog = ref<HTMLDialogElement>()
 const current = ref<Project>()
 const statusNames: Record<string,string> = {
-  DRAFT:'草稿', ANALYZING:'解析中', GENERATING:'生成中', VALIDATING:'校验中', EXPORTING:'打包中',
-  FAILED:'任务失败', CANCELED:'已取消', WAIT_CONFIRM:'待确认', COMPLETED:'已完成', PARTIAL_SUCCESS:'部分完成'
+  DRAFT:'待提交', ANALYZING:'解析中', GENERATING:'生成中', VALIDATING:'校验中', EXPORTING:'打包中',
+  FAILED:'任务失败', CANCELED:'已取消', WAIT_CONFIRM:'待继续', COMPLETED:'已完成', PARTIAL_SUCCESS:'部分完成'
 }
 const nextSteps:Record<string,string> = {
-  DRAFT:'上传资料', FAILED:'查看原因', CANCELED:'继续任务', WAIT_CONFIRM:'编辑大纲',
+  DRAFT:'继续上传', FAILED:'查看原因', CANCELED:'继续任务', WAIT_CONFIRM:'继续生成',
   COMPLETED:'查看学习包', PARTIAL_SUCCESS:'查看交付'
 }
 const working = ref(false)
@@ -29,15 +30,11 @@ const deleting = ref(false)
 const modalOpen = ref(false)
 const blankPage = (): Page => ({ items: [], total: 0, page: 1, size: 9 })
 const projects = ref(blankPage())
-const blankDraft = (): Draft => ({
-  title: '', goal: '', options: { handbook: true, quiz: true, targetWords: 6000, questionCount: 20 }
-})
-const draft = ref(blankDraft())
+const created = ref(false)
 const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' })
 
 function clearWorkspace() {
   closeDialog()
-  draft.value = blankDraft()
   projects.value = blankPage()
   user.value = null
   password.value = ''
@@ -71,9 +68,6 @@ function initialize() {
     ready.value = true
     if (user.value) {
       await load()
-      let resume=0
-      try{resume=Number(sessionStorage.getItem('sf:editing:'+user.value))}catch{ /* optional */ }
-      if(resume && Number.isSafeInteger(resume)) await display(resume)
     }
   })
 }
@@ -99,9 +93,8 @@ function signOut() {
 function open(id?:number){ run(()=>display(id)) }
 
 async function display(id?:number){
-    try{sessionStorage.removeItem('sf:editing:'+user.value)}catch{ /* optional */ }
     current.value = id ? await api.project(id) : undefined
-    draft.value = blankDraft()
+    created.value = false
     deleting.value = false
     working.value=false
     await nextTick()
@@ -111,27 +104,22 @@ async function display(id?:number){
 }
 
 function closeDialog() {
-  try{sessionStorage.removeItem('sf:editing:'+user.value)}catch{ /* optional */ }
-  const refresh = !!current.value
+  const refresh = !!current.value || created.value
   dialog.value?.close()
   modalOpen.value = false
   current.value = undefined
   error.value = ''
-  if (refresh && !busy.value) run(() => load(projects.value.page))
+  if (refresh && !busy.value) run(() => load(created.value ? 1 : projects.value.page))
 }
 
-function save() {
-  run(async () => {
-    await api.create(draft.value)
-    closeDialog()
-    await load()
-  })
+function started(project:Project) {
+  current.value=project
+  if(dialog.value) dialog.value.scrollTop=0
 }
 
 function remove() {
   run(async () => {
     await api.remove(current.value!.id)
-    try { sessionStorage.removeItem('sf:plan:'+user.value+':'+current.value?.id) } catch { /* optional */ }
     closeDialog()
     const p = projects.value
     await load(p.items.length === 1 && p.page > 1 ? p.page - 1 : p.page)
@@ -194,17 +182,17 @@ onMounted(initialize)
   </main>
   <main v-else class="wrap workspace">
     <div class="bar heading">
-      <div><span class="kicker"><LibraryBig/> 学习工作台</span><h1>我的项目 <small>{{ projects.total }}</small></h1></div>
-      <button class="primary" :disabled="busy" @click="open()"><Plus />新建项目</button>
+      <div><span class="kicker"><LibraryBig/> 学习工作台</span><h1>我的学习包 <small>{{ projects.total }}</small></h1></div>
+      <button class="primary" :disabled="busy" @click="open()"><Plus />生成学习包</button>
     </div>
     <p v-if="error && !modalOpen" role="alert">{{ error }}
       <button class="link" @click="run(() => load())">刷新项目</button>
     </p>
     <section v-if="projects.total === 0 && !error" class="empty">
       <Books class="illustration"/>
-      <h2>创建第一个学习项目</h2>
-      <p>先设定目标，再上传 PDF、Markdown 或 TXT 资料。</p>
-      <button class="primary" :disabled="busy" @click="open()">开始规划 <ArrowRight /></button>
+      <h2>制作第一份学习包</h2>
+      <p>上传 PDF、Markdown 或 TXT，自动整理知识点并生成带出处的手册与练习题。</p>
+      <button class="primary" :disabled="busy" @click="open()">选择资料 <ArrowRight /></button>
     </section>
     <div v-else class="grid">
       <button v-for="item in projects.items" :key="item.id" class="tile" :disabled="busy" @click="open(item.id)">
@@ -230,7 +218,7 @@ onMounted(initialize)
     </div>
     <dialog ref="dialog" :class="{detail:current && !deleting}" aria-labelledby="modal-title" @cancel.prevent="!busy && !working && closeDialog()">
       <div class="bar dialog-title">
-        <h2 id="modal-title" :title="current?.title">{{ current ? (deleting ? '删除项目？' : current.title) : '新建项目' }}</h2>
+        <h2 id="modal-title" :title="current?.title">{{ current ? (deleting ? '删除项目？' : current.title) : '生成学习包' }}</h2>
         <button class="icon" aria-label="关闭" :disabled="busy || working" @click="closeDialog"><X /></button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
@@ -244,41 +232,22 @@ onMounted(initialize)
           </div>
         </template>
         <template v-else>
-          <details class="context"><summary>项目目标与初始设置</summary>
+          <details class="context"><summary>学习目标与生成设置</summary>
           <p class="goal">{{ current.title }}<br>{{ current.goal }}</p>
           <div class="outputs">
-            <small>初始目标</small>
+            <small>生成目标</small>
             <span v-if="current.options.handbook"><BookOpen />手册 · {{ current.options.targetWords }} 字</span>
             <span v-if="current.options.quiz"><FileText />题库 · {{ current.options.questionCount }} 题</span>
           </div>
           </details>
-          <Materials :project="current" :owner="user" @working="working = $event" />
+          <Materials :project="current" @working="working = $event" />
           <div class="actions bar">
             <button class="remove" :disabled="busy || working" @click="deleting = true"><Trash2 />删除项目</button>
             <button :disabled="working" @click="closeDialog">完成</button>
           </div>
         </template>
       </template>
-      <form v-else @submit.prevent="save">
-        <label>项目名称<input v-model.trim="draft.title" maxlength="120" required placeholder="例如，JVM 面试复习" autofocus /></label>
-        <label>学习目标<textarea v-model.trim="draft.goal" maxlength="2000" required rows="3" placeholder="希望学什么？哪些知识点需要重点掌握？"></textarea></label>
-        <fieldset>
-          <legend>计划产物</legend>
-          <div class="choice">
-            <label><input type="checkbox" v-model="draft.options.handbook" />学习手册</label>
-            <span v-if="draft.options.handbook"><input v-model.number="draft.options.targetWords" type="number" required min="1" max="100000" aria-label="目标字数" /> 字</span>
-          </div>
-          <div class="choice">
-            <label><input type="checkbox" v-model="draft.options.quiz" />练习题库</label>
-            <span v-if="draft.options.quiz"><input v-model.number="draft.options.questionCount" type="number" required min="1" max="100" aria-label="题目数量" /> 题</span>
-          </div>
-        </fieldset>
-        <p v-if="!draft.options.handbook && !draft.options.quiz">请至少选择一种产物</p>
-        <div class="actions">
-          <button type="button" :disabled="busy" @click="closeDialog">取消</button>
-          <button class="primary" :disabled="busy || !(draft.options.handbook || draft.options.quiz) || !draft.title || !draft.goal"><Check />保存草稿</button>
-        </div>
-      </form>
+      <NewPack v-else-if="modalOpen" @working="working = $event" @created="created=true" @started="started" @cancel="closeDialog" />
     </dialog>
   </main>
 </template>

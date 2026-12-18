@@ -5,7 +5,8 @@ const {randomUUID,createHash}=require('node:crypto')
 const fs=require('node:fs')
 const assert=require('node:assert/strict')
 const label=process.argv[2]
-assert(['baseline','control','resumed'].includes(label))
+assert(['baseline','control','resumed','repair'].includes(label))
+const repair=label==='repair'
 const records=[]
 let interrupted=false
 const endpoint=createServer(async(req,res)=>{
@@ -23,7 +24,10 @@ const endpoint=createServer(async(req,res)=>{
         usage:{prompt_tokens:20,completion_tokens:10}}))
     }
     if(role==='PLANNER')return send({chapters:[{title:'Java 并发',focus:'并发边界',conceptIds:Object.keys(data.concepts).map(Number)}]})
-    if(role==='QUIZ')return send({questions:data.slots.map(({text,evidenceId},i)=>({
+    // Leave one gap in each batch. Both need fresh evidence in the same chapter.
+    if(role==='REPAIR')return send({id:'Q1',type:'SHORT',stem:data.stem || '根据资料，“'+data.source.split(/是指|指的是/)[0]+'”具体指什么？',
+      options:[],answer:-1,explanation:data.source,evidenceId:data.evidenceId})
+    if(role==='QUIZ')return send({questions:(repair?data.slots.slice(0,-1):data.slots).map(({text,evidenceId},i)=>({
       id:'Q'+(i+1),type:'SHORT',stem:'根据资料，“'+text.split(/是指|指的是/)[0]+'”具体指什么？',
       options:[],answer:-1,explanation:text,evidenceId
     }))})
@@ -69,14 +73,19 @@ async function test(ctx){
     throw Error('timeout')
   }
   await post(path+'/analyze')
-  await until('WAIT_CONFIRM')
-  await post(path+'/confirm',{revision:(await call(path+'/outline')).plan.revision})
   const status=await until('COMPLETED')
   const {usage,quality,exportId}=await call(path+'/outline')
   const {pack}=await call(path+'/artifacts')
   assert.equal(pack.questions.length,8)
   assert.equal(quality.quiz.covered,8)
   assert.equal(usage.calls,records.length)
+  if(repair){
+    assert.equal(quality.repaired,2)
+    assert.equal(usage.events.filter(e=>e.role==='REPLAN').length,0)
+    assert.equal(records.filter(r=>r.role==='REPAIR').length,2)
+    assert.equal(new Set(pack.questions.map(q=>q.evidenceId)).size,8)
+    assert.equal(records.filter(r=>r.role==='CRITIC'&&r.status===200).length,8)
+  }
   assert.equal(interrupted,label!=='control')
   const zip=await ctx.get('/api/v1'+path+'/exports/'+exportId)
   assert.equal(zip.status(),200)
@@ -87,7 +96,8 @@ async function test(ctx){
     events:usage.events.map(({role,code,input,output})=>({role,code,input,output})),records}
   assert.equal(result.repeats,label==='baseline'?6:0)
   assert.equal(result.attempts,label==='control'?1:2)
-  fs.writeFileSync(__dirname+'/'+label+'.json',JSON.stringify(result,null,2)+'\n')
+  fs.mkdirSync('.local/onepass',{recursive:true})
+  fs.writeFileSync('.local/onepass/'+label+'.json',JSON.stringify(result,null,2)+'\n')
   console.log(label,result.calls,result.tokens,result.repeats,result.questionHash)
 }
 ;(async()=>{

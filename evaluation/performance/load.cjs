@@ -78,17 +78,13 @@ async function generate(call){
     throw Error('Timeout')
   }
   await call(path+'/analyze',null,'POST')
-  await until('WAIT_CONFIRM')
-  const analyzeMs=round(now()-t)
-  const first=await call(path+'/outline')
-  await call(path+'/confirm',{revision:first.revision})
   await until('COMPLETED')
   const {usage,exportId,model}=await call(path+'/outline')
   const {pack}=await call(path+'/artifacts')
   assert.equal(pack.questions.length,8)
   const zip=await call(path+'/exports/'+exportId)
   assert.equal(zip.toString('ascii',0,2),'PK')
-  return {path,record:{ms:round(now()-t),analyzeMs,model,calls:usage.calls,tokens:usage.tokens,
+  return {path,record:{ms:round(now()-t),model,calls:usage.calls,tokens:usage.tokens,
     questions:pack.questions.length,zipBytes:zip.length,queueUpperMs:[...queue.values()]}}
 }
 function summarize(kind,concurrency,elapsed,records){

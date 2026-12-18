@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 public class ForgeMetrics {
     private final MeterRegistry meters;
     private static final Set<String> ROLES =
-            Set.of("MERGE", "REPLAN", "PLANNER", "CHAPTER", "QUIZ", "CRITIC", "REPAIR");
+            Set.of("MERGE", "PLANNER", "CHAPTER", "QUIZ", "CRITIC", "REPAIR");
 
     private static String stageName(String phase) {
         return switch (phase) {
@@ -83,9 +83,6 @@ public class ForgeMetrics {
     public enum Decision {
         RETRIEVAL_OK,
         RETRIEVAL_DEGRADED,
-        REPLAN_MODEL,
-        REPLAN_LOCAL,
-        REPLAN_FALLBACK,
         GOAL_MATCHED,
         GOAL_UNCONFIRMED
     }

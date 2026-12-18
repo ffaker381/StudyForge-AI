@@ -50,7 +50,7 @@ class TasksTest {
                 """,
                 project,
                 new byte[32]);
-        tasks.start(owner, project, Phase.PARSE);
+        tasks.start(owner, project);
         parse = latest();
     }
 
@@ -59,6 +59,15 @@ class TasksTest {
                 "UPDATE project SET deadline_at=? WHERE id=?",
                 Tasks.now().minusSeconds(1),
                 project);
+    }
+
+    @Test
+    void renewalRequiresTheSameProjectVersionAsCompletion() {
+        var worker = tasks.claim(parse);
+        db.update("UPDATE project SET plan_version=plan_version+1 WHERE id=?", project);
+        assertThat(tasks.renew(worker)).isFalse();
+        assertThat(tasks.complete(worker, result)).isFalse();
+        assertThat(writes).hasValue(0);
     }
 
     @Test
@@ -125,6 +134,15 @@ class TasksTest {
                                 "SELECT deadline_at FROM project WHERE id=?",
                                 java.time.LocalDateTime.class,
                                 project))
+                .isEqualTo(end);
+        assertThat(tasks.snapshot(owner, project).status()).isEqualTo("GENERATING");
+        for (int i = 0; i < 3; i++)
+            assertThat(tasks.complete(tasks.claim(latest()), result)).isTrue();
+        assertThat(
+                        db.queryForObject(
+                                "SELECT deadline_at FROM project WHERE id=?",
+                                java.time.LocalDateTime.class,
+                                project))
                 .isNull();
     }
 
@@ -178,8 +196,25 @@ class TasksTest {
     }
 
     @Test
-    void redeliveryAndRepeatedConfirmationCommitOneResultPerStage() {
-        tasks.start(owner, project, Phase.PARSE);
+    void legacyPlanWaitsForOwnerAndResumesOnce() {
+        db.update(
+                "UPDATE project SET status='WAIT_CONFIRM',stage='OUTLINE',deadline_at=NULL WHERE id=?",
+                project);
+        db.update("UPDATE sub_task SET status='SUCCEEDED' WHERE project_id=?", project);
+        assertThat(tasks.snapshot(owner, project).active()).isFalse();
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> tasks.resumeLegacy(owner + 1, project))
+                .isInstanceOf(org.springframework.web.server.ResponseStatusException.class);
+        tasks.resumeLegacy(owner, project);
+        tasks.resumeLegacy(owner, project);
+        assertThat(tasks.snapshot(owner, project).tasks())
+                .filteredOn(u -> u.type() == Phase.GENERATE)
+                .hasSize(1);
+    }
+
+    @Test
+    void redeliveryAndAutomaticPlanningCommitOneResultPerStage() {
+        tasks.start(owner, project);
         assertThat(dispatch.reserve(parse.id())).isTrue();
         assertThat(dispatch.reserve(parse.id())).isFalse();
         dispatch.dispatched(parse.id(), "SENT");
@@ -194,8 +229,6 @@ class TasksTest {
         assertThat(tasks.complete(first, result)).isFalse();
         tasks.complete(tasks.claim(latest()), result);
         tasks.complete(tasks.claim(latest()), result);
-        tasks.start(owner, project, Phase.GENERATE);
-        tasks.start(owner, project, Phase.GENERATE);
         assertThat(tasks.claim(parse)).isNull();
         for (var phase : new Phase[] {Phase.GENERATE, Phase.VALIDATE, Phase.EXPORT}) {
             var message = latest();
@@ -255,7 +288,6 @@ class TasksTest {
         tasks.complete(tasks.claim(parse), result);
         tasks.complete(tasks.claim(latest()), result);
         tasks.complete(tasks.claim(latest()), result);
-        tasks.start(owner, project, Phase.GENERATE);
         var message = latest();
         for (int i = 0; i <= 3; i++) {
             var claim = tasks.claim(message);

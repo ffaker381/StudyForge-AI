@@ -17,6 +17,16 @@ import org.springframework.web.server.ResponseStatusException;
 class ProjectController {
     private final ProjectService service;
 
+    private final dev.studyforge.generation.AgentClient agent;
+    private final MaterialStore materials;
+
+    record Settings(int limit, boolean remote, boolean loopback, String model) {}
+
+    @GetMapping("/settings")
+    Settings settings() {
+        return new Settings(materials.limit(), agent.remote(), agent.loopback(), agent.modelName());
+    }
+
     record Draft(
             @NotBlank @Size(max = 120) String title,
             @NotBlank @Size(max = 2000) String goal,
