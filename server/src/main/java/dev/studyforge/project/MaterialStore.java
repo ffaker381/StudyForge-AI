@@ -9,7 +9,6 @@ import dev.studyforge.generation.AgentExecutor.Part;
 import dev.studyforge.generation.StudyPack;
 import dev.studyforge.infrastructure.ObjectStore;
 import dev.studyforge.knowledge.Knowledge.Candidate;
-import dev.studyforge.retrieval.IndexSync;
 import java.nio.charset.StandardCharsets;
 import java.security.*;
 import java.sql.Types;
@@ -28,7 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 class MaterialStore {
     private final JdbcTemplate db;
     private final ObjectMapper json;
-    private final IndexSync sync;
     private final ObjectStore objects;
     private final ObjectJournal journal;
 
@@ -293,10 +291,6 @@ class MaterialStore {
         db.update(
                 "UPDATE artifact SET status='ACCEPTED' WHERE project_id=? AND plan_version=1",
                 project);
-        if (db.update(
-                        "UPDATE artifact SET index_status='PENDING' WHERE project_id=? AND kind='QUESTION'",
-                        project)
-                > 0) sync.enqueue(project, 1, "QUIZ");
     }
 
     @Transactional

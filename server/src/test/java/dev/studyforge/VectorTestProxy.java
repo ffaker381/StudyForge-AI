@@ -10,6 +10,7 @@ import java.time.Duration;
 final class VectorTestProxy implements AutoCloseable {
     private final HttpServer http;
     private final HttpClient client = HttpClient.newHttpClient();
+    final java.util.Set<String> collections = java.util.concurrent.ConcurrentHashMap.newKeySet();
     volatile boolean offline;
 
     VectorTestProxy() throws IOException {
@@ -24,6 +25,7 @@ final class VectorTestProxy implements AutoCloseable {
                 "/collections/",
                 exchange -> {
                     try (exchange) {
+                        collections.add(exchange.getRequestURI().getPath().split("/")[2]);
                         if (offline) {
                             exchange.sendResponseHeaders(503, -1);
                             return;

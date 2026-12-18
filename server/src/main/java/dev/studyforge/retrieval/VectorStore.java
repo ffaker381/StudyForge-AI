@@ -18,8 +18,7 @@ import org.springframework.web.client.*;
 public class VectorStore {
     public enum Kind {
         CHUNKS("document_chunks", "document_chunk"),
-        CLAIMS("knowledge_claims", "knowledge_claim"),
-        QUESTIONS("quiz_questions", "artifact");
+        CLAIMS("knowledge_claims", "knowledge_claim");
         final String collection, table;
 
         Kind(String collection, String table) {

@@ -20,7 +20,7 @@ async function read(label,collection){
   for(const [label,db,where] of [['after','studyforge','p.id<=22'],['qwen','studyforge','p.id>22'],['fault','sfm13fault','TRUE']]){
     const query=q=>sql('USE '+db+';'+q)
     const row=stats[label]={}
-    for(const [collection,table] of [['document_chunks','document_chunk'],['knowledge_claims','knowledge_claim'],['quiz_questions','artifact']]){
+    for(const [collection,table] of [['document_chunks','document_chunk'],['knowledge_claims','knowledge_claim']]){
       const expected=query(`SELECT x.id,p.user_id,p.id,x.index_version FROM ${table} x JOIN project p ON x.project_id=p.id
         WHERE ${where} AND x.index_status='INDEXED'`).split('\n').sort()
       const actual=await read(label,collection)

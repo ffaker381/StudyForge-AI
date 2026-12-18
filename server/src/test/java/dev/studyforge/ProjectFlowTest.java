@@ -420,8 +420,7 @@ class ProjectFlowTest {
                                                         .asBoolean())
                                         .isFalse();
                                 for (var table :
-                                        java.util.List.of(
-                                                "document_chunk", "knowledge_claim", "artifact"))
+                                        java.util.List.of("document_chunk", "knowledge_claim"))
                                     assertThat(
                                                     db.queryForObject(
                                                             "SELECT COUNT(*) FROM "
@@ -431,6 +430,10 @@ class ProjectFlowTest {
                                                             project))
                                             .isPositive();
                             });
+            assertThat(proxy.collections)
+                    .containsExactlyInAnyOrder(
+                            vectors.name(dev.studyforge.retrieval.VectorStore.Kind.CHUNKS),
+                            vectors.name(dev.studyforge.retrieval.VectorStore.Kind.CLAIMS));
             // Simulate a lost SQL acknowledgement after Qdrant accepted the upsert.
             long owner =
                     db.queryForObject(
@@ -521,8 +524,7 @@ class ProjectFlowTest {
                             assertThat(a.request("GET", url, null, 200).get("degraded").asBoolean())
                                     .isFalse();
                             for (String table :
-                                    java.util.List.of(
-                                            "document_chunk", "knowledge_claim", "artifact")) {
+                                    java.util.List.of("document_chunk", "knowledge_claim")) {
                                 assertThat(
                                                 db.queryForObject(
                                                         "SELECT COUNT(*) FROM "
@@ -593,6 +595,12 @@ class ProjectFlowTest {
         assertThat(pack.at("/sections/1/paragraphs/0/text").asText()).contains("缓存");
         assertThat(pack.get("requested").asInt()).isEqualTo(7);
         assertThat(pack.get("questions")).hasSize(2);
+        assertThat(
+                        db.queryForList(
+                                "SELECT target_key FROM sub_task WHERE project_id=? AND task_type='INDEX'",
+                                String.class,
+                                id))
+                .containsExactly("KNOWLEDGE");
         assertThat(
                         db.queryForObject(
                                 "SELECT COUNT(*) FROM export_file WHERE project_id=?",

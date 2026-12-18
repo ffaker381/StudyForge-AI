@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.studyforge.generation.*;
 import dev.studyforge.generation.AgentExecutor.Part;
 import dev.studyforge.generation.QualityReview.*;
-import dev.studyforge.retrieval.IndexSync;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Repository;
 class ReviewStore {
     private final JdbcTemplate db;
     private final ObjectMapper json;
-    private final IndexSync sync;
 
     record Draft(Map<String, Part> parts, Set<String> reused) {}
 
@@ -194,13 +192,5 @@ class ReviewStore {
                 "ACCEPTED",
                 pack,
                 pack.points().stream().map(StudyPack.Point::id).toList());
-        if (db.update(
-                        """
-                UPDATE artifact SET index_status='PENDING' WHERE project_id=? AND plan_version=?
-                AND kind='QUESTION' AND status='ACCEPTED'
-                """,
-                        project,
-                        version)
-                > 0) sync.enqueue(project, version, "QUIZ");
     }
 }

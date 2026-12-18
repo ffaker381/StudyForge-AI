@@ -1,7 +1,5 @@
 package dev.studyforge.retrieval;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.studyforge.retrieval.VectorStore.*;
 import java.time.*;
 import java.util.*;
@@ -21,7 +19,6 @@ import org.springframework.web.client.RestClientException;
 @Slf4j
 public class IndexSync {
     private final JdbcTemplate db;
-    private final ObjectMapper json;
     private final VectorStore vectors;
     private final dev.studyforge.ops.ForgeMetrics metrics;
 
@@ -162,9 +159,6 @@ public class IndexSync {
                     case CHUNKS -> "SELECT x.* FROM document_chunk x";
                     case CLAIMS ->
                             "SELECT x.*,n.name FROM knowledge_claim x JOIN knowledge_concept n ON n.id=x.concept_id";
-                    case QUESTIONS ->
-                            "SELECT x.* FROM artifact x JOIN project p ON x.project_id=p.id AND x.plan_version=p.plan_version"
-                                    + " AND x.kind='QUESTION' AND x.status='ACCEPTED'";
                 };
         return db.query(
                 sql
@@ -199,31 +193,6 @@ public class IndexSync {
                                                 rs.getLong("concept_id"),
                                                 "reviewStatus",
                                                 rs.getString("review_status")));
-                        case QUESTIONS -> {
-                            try {
-                                var q = json.readTree(rs.getString("content_json"));
-                                var evidence = json.readTree(rs.getString("evidence_json"));
-                                var ids =
-                                        evidence.has("conceptId")
-                                                ? List.of(evidence.get("conceptId").asLong())
-                                                : List.of();
-                                yield new Entry(
-                                        id,
-                                        version,
-                                        q.get("stem").asText()
-                                                + " "
-                                                + q.get("explanation").asText(),
-                                        Map.of(
-                                                "planVersion",
-                                                rs.getInt("plan_version"),
-                                                "itemKey",
-                                                rs.getString("item_key"),
-                                                "conceptIds",
-                                                ids));
-                            } catch (JsonProcessingException ex) {
-                                throw new IllegalStateException(ex);
-                            }
-                        }
                     };
                 },
                 project);

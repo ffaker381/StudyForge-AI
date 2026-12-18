@@ -13,7 +13,7 @@ class DownloadTest {
     @Test
     void cleanupRequiresDefiniteRollback() {
         var objects = mock(ObjectStore.class);
-        var store = new MaterialStore(null, null, null, objects, null);
+        var store = new MaterialStore(null, null, objects, null);
         TransactionSynchronizationManager.initSynchronization();
         try {
             store.discardOnRollback("pending");

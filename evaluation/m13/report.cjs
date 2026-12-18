@@ -71,7 +71,7 @@ assert.deepEqual(objects.map(r=>r.projects),[22,3,11])
 for(const r of objects){
   assert(r.listed===r.projects*4 && r.listed===r.referenced && r.listed===r.verifiedSha256)
   const t=totals[r.bucket]
-  assert(t.unfinished===0 && t.quiz_questions===r.projects*8 && t.document_chunks>0 && t.knowledge_claims>0)
+  assert(t.unfinished===0 && t.document_chunks>0 && t.knowledge_claims>0)
 }
 assert.equal(totals.consumer.length,4)
 assert.equal(totals.beforeDrain.length,4)
