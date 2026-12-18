@@ -1,7 +1,0 @@
-# Keep the disposable broker store independent of runner disk usage after image builds.
-volumes:
-  mq-data:
-    driver_opts:
-      type: tmpfs
-      device: tmpfs
-      o: size=512m,mode=1777
