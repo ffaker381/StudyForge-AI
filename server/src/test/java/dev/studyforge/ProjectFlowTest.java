@@ -943,7 +943,8 @@ class ProjectFlowTest {
         for (String name : java.util.List.of("01-cache.md", "02-queue.md"))
             a.upload(
                     path,
-                    java.nio.file.Files.readString(java.nio.file.Path.of("../evaluation/m4", name)),
+                    java.nio.file.Files.readString(
+                            java.nio.file.Path.of("../evaluation/outline", name)),
                     200);
         a.request("POST", path + "/analyze", null, 202);
         a.awaitStage(path, "WAIT_CONFIRM");
@@ -1003,7 +1004,7 @@ class ProjectFlowTest {
             a.upload(
                     path,
                     java.nio.file.Files.readString(
-                            java.nio.file.Path.of("../evaluation/m6/a", file)),
+                            java.nio.file.Path.of("../evaluation/retrieval/a", file)),
                     200);
         a.request("POST", path + "/analyze", null, 202);
         a.awaitStage(path, "WAIT_CONFIRM");

@@ -55,5 +55,5 @@ promtool test rules alert-tests.yml
 
 - [构建与本地测试](../../README.md)提供默认环境和独立 MySQL 的运行方法。真实联测使用隔离的库、桶、消息命名空间和集合前缀。Redis、MinIO、RocketMQ 镜像版本与 [CI 配置](../../.github/workflows/ci.yml)一致。
 - GitHub Actions 为推送和拉取请求设置两种后端环境、前端和告警检查。工作流通过 actionlint 1.7.7。本次未推送到 GitHub，未运行托管任务，也未部署 Prometheus 或通知接收端。
-- 运行 `node evaluation/m9/release.cjs` 复核 15 张表、61 个 Java 主源码文件。按历史口径，服务端主目录 7,720 行、服务端测试 3,062 行、前端 src 1,602 行，共 12,384 非空行。Spotless 全量格式化会改变行数，前端 tests 和运维配置没有计入。
-- 使用模型桩和本地 HTTP 模拟模型故障。[M13 结果](../m13/README.md)保留为历史证据。本次没有重跑完整压测、外部模型内容评测或浏览器端到端演练。
+- 运行 `node scripts/check-repository.cjs` 复核 15 张表、61 个 Java 主源码文件。按历史口径，服务端主目录 7,720 行、服务端测试 3,062 行、前端 src 1,602 行，共 12,384 非空行。Spotless 全量格式化会改变行数，前端 tests 和运维配置没有计入。
+- 使用模型桩和本地 HTTP 模拟模型故障。[M13 结果](../faults/README.md)保留为历史证据。本次没有重跑完整压测、外部模型内容评测或浏览器端到端演练。

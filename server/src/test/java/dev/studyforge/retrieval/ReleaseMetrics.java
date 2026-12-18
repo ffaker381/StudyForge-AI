@@ -13,7 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * Production routes, fixed labels and an isolated fixture project. No benchmark API in the server.
  */
 public record ReleaseMetrics(JdbcTemplate db, Retrieval retrieval, VectorStore vectors) {
-    private static final Path BASE = Path.of("../evaluation/m6");
+    private static final Path BASE = Path.of("../evaluation/retrieval");
 
     private static Knowledge.Source source(int id, String text) {
         var c = new Chunk(id, "", null, id, text);

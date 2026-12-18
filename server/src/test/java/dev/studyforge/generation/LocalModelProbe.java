@@ -15,7 +15,8 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 /**
- * Opt-in only: node evaluation/m17/loopback.mjs runs the real local models against fixed examples.
+ * Opt-in only: node evaluation/agent/loopback.mjs runs the real local models against fixed
+ * examples.
  */
 class LocalModelProbe {
     @Test

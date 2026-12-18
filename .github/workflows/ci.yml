@@ -105,6 +105,9 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: client/package-lock.json
+      - name: Check documentation links and example archives
+        working-directory: .
+        run: node scripts/check-repository.cjs
       - run: npm ci
       - run: npm test
       - run: npm run build

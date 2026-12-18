@@ -48,13 +48,13 @@ class MergeCorpusTest {
 
     @Test
     void originalAndExtendedCorpus() throws Exception {
-        for (String cohort : List.of("m6", "m15", "m23", "unseen")) {
+        for (String cohort : List.of("retrieval", "merge", "quality", "unseen")) {
             int tp = 0, fp = 0, fn = 0, conflicts = 0, found = 0;
             var errors = new ArrayList<String>();
             for (var row :
                     Files.readAllLines(
                             cohort.equals("unseen")
-                                    ? Path.of("../evaluation/m23/unseen.tsv")
+                                    ? Path.of("../evaluation/quality/unseen.tsv")
                                     : Path.of("../evaluation", cohort, "pairs.tsv"))) {
                 var cols = row.split("\t");
                 var groups = Knowledge.merge(List.of(source(1, cols[1]), source(2, cols[2])), "");
@@ -76,7 +76,7 @@ class MergeCorpusTest {
                 }
                 if (conflict != disputed
                         || !expect && groups.size() == 1
-                        || cohort.equals("m15") && expect && groups.size() != 1) errors.add(row);
+                        || cohort.equals("merge") && expect && groups.size() != 1) errors.add(row);
             }
             System.out.printf(
                     "CORPUS %s tp=%d fp=%d fn=%d conflict=%d/%d%n",
@@ -84,10 +84,10 @@ class MergeCorpusTest {
             assertThat(errors).isEmpty();
             assertThat(fp).isZero();
             if (cohort.equals("unseen")) continue;
-            if (cohort.equals("m23")) {
+            if (cohort.equals("quality")) {
                 assertThat(tp).isEqualTo(5);
                 assertThat(found).isEqualTo(4);
-            } else assertThat(tp).isGreaterThanOrEqualTo(cohort.equals("m6") ? 4 : 6);
+            } else assertThat(tp).isGreaterThanOrEqualTo(cohort.equals("retrieval") ? 4 : 6);
         }
     }
 }
